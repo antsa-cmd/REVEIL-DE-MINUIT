@@ -50,7 +50,7 @@ position = Vector2(640, 480)
 libelle = "Coffre"
 image_objet = ExtResource("6")
 detourer_fond_blanc = true
-taille_image = 160.0
+taille_image = 112.0
 
 [node name="ObstacleCoffre" type="StaticBody2D" parent="."]
 position = Vector2(640, 480)

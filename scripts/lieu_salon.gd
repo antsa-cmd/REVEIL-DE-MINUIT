@@ -2,7 +2,7 @@ extends Lieu
 
 const FOND_SALON := preload("res://images/le salon/Gemini_Generated_Image_8ced68f75c6130f5.jpeg")
 const MUSIQUE_AMBIANCE := preload("res://son/chambre-grenier.mp3")
-const TIC_TAC_HORLOGE := preload("res://son/montre.mp3")
+const TIC_TAC_HORLOGE := preload("res://son/montre.mp3")    
 
 var _lueur_ambiante: GradientTexture2D
 var _lueur_lunaire: GradientTexture2D
