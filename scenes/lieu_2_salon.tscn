@@ -26,7 +26,7 @@ libelle = "Retour à la carte"
 taille = Vector2(260, 70)
 
 [node name="Mara" parent="." instance=ExtResource("4")]
-position = Vector2(260, 580)
+position = Vector2(505, 630)
 nom_affiche = "Mara"
 dialogue_id = "salon_radio"
 dialogue_apres = "salon_apres"
@@ -34,13 +34,13 @@ drapeau_apres = "minijeu_salon_reussi"
 couleur = Color(0.91, 0.725, 0.42, 1)
 
 [node name="Noe" parent="." instance=ExtResource("4")]
-position = Vector2(980, 580)
+position = Vector2(810, 630)
 nom_affiche = "Noé"
 dialogue_id = "salon_noe"
 couleur = Color(0.45, 0.35, 0.27, 1)
 
 [node name="Borne" parent="." instance=ExtResource("5")]
-position = Vector2(640, 500)
+position = Vector2(705, 595)
 libelle = "Horloge"
 
 [node name="Joueur" parent="." instance=ExtResource("2")]

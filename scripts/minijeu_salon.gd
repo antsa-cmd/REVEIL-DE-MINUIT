@@ -5,6 +5,8 @@ const RAYON_CADRAN := 150.0
 const COULEUR_NUIT := Color("172238")
 const COULEUR_OR := Color("E8B96B")
 const COULEUR_FACE := Color("F3EFE6")
+const HORLOGE := preload("res://images/le salon/IjO2OcXA.jpeg")
+const MASQUE_FOND_BLANC := preload("res://shaders/fond_blanc_transparent.gdshader")
 
 var heures := 4
 var minutes := 35
@@ -33,8 +35,21 @@ func _ready() -> void:
 	if GameState.relique_equipee == "Sablier de Mara":
 		_limite_reglages = 16
 		_temps_restant = 105.0
+	_creer_cadran()
 	_creer_interface()
 	_actualiser()
+
+
+func _creer_cadran() -> void:
+	var cadran := Sprite2D.new()
+	cadran.texture = HORLOGE
+	cadran.position = CENTRE_CADRAN
+	cadran.scale = Vector2.ONE * (RAYON_CADRAN * 2.0 / 736.0)
+	cadran.show_behind_parent = true
+	var materiau := ShaderMaterial.new()
+	materiau.shader = MASQUE_FOND_BLANC
+	cadran.material = materiau
+	add_child(cadran)
 
 
 func _process(delta: float) -> void:
@@ -234,41 +249,15 @@ func _draw() -> void:
 	_dessiner_rouage(Vector2(440, 290), _angle_rouage_gauche)
 	_dessiner_rouage(Vector2(840, 290), _angle_rouage_droit)
 
-	var lueur := Color("E8B96B").lerp(Color.WHITE, _brillance)
-	draw_circle(CENTRE_CADRAN + Vector2(0, 7), RAYON_CADRAN + 10, Color("101827"))
-	draw_circle(CENTRE_CADRAN, RAYON_CADRAN + 8, lueur)
-	draw_circle(CENTRE_CADRAN, RAYON_CADRAN, COULEUR_FACE)
-	draw_arc(CENTRE_CADRAN, RAYON_CADRAN, 0, TAU, 96, Color("46566B"), 3)
-
-	for graduation in range(60):
-		var angle := float(graduation) * TAU / 60.0 - PI / 2.0
-		var majeure := graduation % 5 == 0
-		var rayon_interieur := RAYON_CADRAN - (21.0 if majeure else 10.0)
-		var direction := Vector2(cos(angle), sin(angle))
-		draw_line(
-			CENTRE_CADRAN + direction * rayon_interieur,
-			CENTRE_CADRAN + direction * (RAYON_CADRAN - 5),
-			Color("46566B"),
-			3.0 if majeure else 1.5
-		)
-		if majeure:
-			var chiffre := "12" if graduation == 0 else str(int(graduation / 5))
-			var position_chiffre := CENTRE_CADRAN + direction * (RAYON_CADRAN - 42)
-			draw_string(
-				ThemeDB.fallback_font,
-				position_chiffre + Vector2(-14, 8),
-				chiffre,
-				HORIZONTAL_ALIGNMENT_CENTER,
-				28,
-				20,
-				Color("172238")
-			)
+	draw_circle(CENTRE_CADRAN, 74, COULEUR_FACE)
+	draw_arc(CENTRE_CADRAN, 74, 0, TAU, 64, Color("B08A5E"), 2)
 
 	var fin_heures := CENTRE_CADRAN + Vector2(cos(_angle_heures), sin(_angle_heures)) * 78
 	var fin_minutes := CENTRE_CADRAN + Vector2(cos(_angle_minutes), sin(_angle_minutes)) * 112
 	draw_line(CENTRE_CADRAN, fin_heures, Color("172238"), 9, true)
 	draw_line(CENTRE_CADRAN, fin_minutes, Color("46566B"), 5, true)
-	draw_circle(CENTRE_CADRAN, 12, COULEUR_OR)
+	var lueur := COULEUR_OR.lerp(Color.WHITE, _brillance)
+	draw_circle(CENTRE_CADRAN, 12, lueur)
 	draw_circle(CENTRE_CADRAN, 5, Color("172238"))
 
 
