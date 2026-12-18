@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/lieu_chambre.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/borne.tscn" id="5"]
+[ext_resource type="Texture2D" path="res://images/music/music.png" id="6"]
 
 [node name="LieuChambre" type="Node2D"]
 script = ExtResource("1")
@@ -34,8 +35,9 @@ drapeau_apres = "minijeu_chambre_reussi"
 couleur = Color(0.91, 0.725, 0.42, 1)
 
 [node name="Borne" parent="." instance=ExtResource("5")]
-position = Vector2(870, 365)
+position = Vector2(980, 90)
 libelle = "Boîte à musique"
+image_objet = ExtResource("6")
 
 [node name="Joueur" parent="." instance=ExtResource("2")]
 position = Vector2(640, 560)

@@ -7,6 +7,7 @@ extends Area2D
 signal active
 
 @export var libelle := "Borne"
+@export var image_objet: Texture2D
 
 ## Vrai quand le joueur est à portée (mis à jour par le joueur).
 var proche := false
@@ -30,6 +31,13 @@ func set_proche(valeur: bool) -> void:
 func _draw() -> void:
 	var pulsation := sin(_temps * 2.4) * 2.0
 	draw_circle(Vector2(0, 4), 36 + pulsation, Color(0.91, 0.73, 0.42, 0.10 if not proche else 0.22))
+	if image_objet:
+		draw_set_transform(Vector2.ZERO, PI / 2.0, Vector2(0.72, 0.72))
+		draw_texture_rect(image_objet, Rect2(-48, -48, 96, 96), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_dessiner_texte(libelle, Vector2(0, -55))
+		_dessiner_invite()
+		return
 	draw_circle(Vector2(0, 2), 27, Color("201914"))
 	draw_rect(Rect2(-21, -14, 42, 34), Color("725A45"))
 	draw_rect(Rect2(-21, -14, 42, 34), Color("E8B96B"), false, 2)
