@@ -1,6 +1,7 @@
 extends Lieu
 
 const FOND_CHAMBRE := preload("res://images/fond/chambre.png")
+const SON_AMBIANCE: AudioStreamMP3 = preload("res://son/chambre.mp3")
 const POSITIONS_BOITE := [
 	Vector2(980, 90), Vector2(1015, 105), Vector2(980, 135), Vector2(1030, 85),
 ]
@@ -8,6 +9,7 @@ const FICHIER_POSITION_BOITE := "user://position_boite_musique.save"
 
 func _ready() -> void:
 	couleur_fond = Color("172238")
+	_creer_ambiance()
 	if GameState.position_boite_musique.x < 0.0:
 		GameState.position_boite_musique = _choisir_position_boite()
 	var position_boite := GameState.position_boite_musique
@@ -20,6 +22,17 @@ func _ready() -> void:
 	_ajouter_obstacle(Vector2(125, 545), Vector2(180, 230)) # armoire
 	_ajouter_obstacle(Vector2(1200, 500), Vector2(90, 180)) # meuble droit
 	_ajouter_obstacle(position_boite, Vector2(50, 50)) # phonographe
+
+
+func _creer_ambiance() -> void:
+	var lecteur := AudioStreamPlayer.new()
+	lecteur.name = "AmbianceChambre"
+	var piste := SON_AMBIANCE.duplicate() as AudioStreamMP3
+	piste.loop = true
+	lecteur.stream = piste
+	lecteur.volume_db = -10.0
+	add_child(lecteur)
+	lecteur.play()
 
 
 func _choisir_position_boite() -> Vector2:
