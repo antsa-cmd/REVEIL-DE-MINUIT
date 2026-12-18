@@ -24,6 +24,7 @@ extends Node2D
 @export var taille_ecran := Vector2(1280, 720)
 
 var _label_hud: Label
+var _personnage_a_parle := false
 
 
 func _ready() -> void:
@@ -32,7 +33,10 @@ func _ready() -> void:
 	_creer_hud()
 	_placer_joueur()
 	if has_node("Borne"):
-		get_node("Borne").active.connect(lancer_minijeu)
+		get_node("Borne").active.connect(_activer_borne)
+	var personnage := _personnage_associe()
+	if personnage != null:
+		personnage.dialogue_termine.connect(_on_personnage_a_parle)
 	GameState.objet_ajoute.connect(_on_objet_ajoute)
 	_sequence_arrivee()
 
@@ -61,6 +65,29 @@ func lancer_minijeu() -> void:
 	GameState.minijeu_en_cours = minijeu_nom
 	GameState.lieu_retour = scene_file_path
 	Transition.aller_vers(minijeu_scene)
+
+
+func _activer_borne() -> void:
+	if not _personnage_a_parle:
+		var personnage := _personnage_associe()
+		var nom := "Mara"
+		if personnage != null:
+			nom = personnage.nom_affiche
+		Dialogue.dire(nom, "Viens me parler avant de commencer le défi.")
+		return
+	lancer_minijeu()
+
+
+func _on_personnage_a_parle() -> void:
+	_personnage_a_parle = true
+
+
+func _personnage_associe() -> Pnj:
+	for nom in ["Mara", "Noe"]:
+		var personnage := get_node_or_null(nom) as Pnj
+		if personnage != null:
+			return personnage
+	return null
 
 
 func _placer_joueur() -> void:

@@ -1,5 +1,6 @@
 class_name Pnj
 extends Interactif
+signal dialogue_termine
 ## Personnage non joueur. Une pression sur E lance son dialogue.
 ##
 ## dialogue_id    : dialogue joué par défaut (identifiant dans dialogues.json)
@@ -82,6 +83,7 @@ func interagir() -> void:
 		id = dialogue_apres
 	if id != "":
 		await Dialogue.jouer(id)
+		dialogue_termine.emit()
 
 
 func _draw() -> void:

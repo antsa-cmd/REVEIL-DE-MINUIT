@@ -2,6 +2,7 @@ extends Minijeu
 
 const CENTRE_CADRAN := Vector2(640, 320)
 const RAYON_CADRAN := 150.0
+const ECHELLE_CADRAN := RAYON_CADRAN * 2.0 / 736.0
 const COULEUR_NUIT := Color("172238")
 const COULEUR_OR := Color("E8B96B")
 const COULEUR_FACE := Color("F3EFE6")
@@ -19,11 +20,16 @@ var _angle_minutes := -PI / 2.0
 var _angle_rouage_gauche := 0.0
 var _angle_rouage_droit := 0.0
 var _brillance := 0.0
+var _flash_erreur := 0.0
+var _sprite_cadran: Sprite2D
 var _label_heure: Label
 var _label_compteurs: Label
 var _boutons: Array[Button] = []
 var _boutons_reglage: Array[Button] = []
+var _tweens_boutons: Dictionary = {}
 var _tween_cadran: Tween
+var _tween_pulsation_cadran: Tween
+var _tween_flash_erreur: Tween
 
 
 func _ready() -> void:
@@ -41,15 +47,15 @@ func _ready() -> void:
 
 
 func _creer_cadran() -> void:
-	var cadran := Sprite2D.new()
-	cadran.texture = HORLOGE
-	cadran.position = CENTRE_CADRAN
-	cadran.scale = Vector2.ONE * (RAYON_CADRAN * 2.0 / 736.0)
-	cadran.show_behind_parent = true
+	_sprite_cadran = Sprite2D.new()
+	_sprite_cadran.texture = HORLOGE
+	_sprite_cadran.position = CENTRE_CADRAN
+	_sprite_cadran.scale = Vector2.ONE * ECHELLE_CADRAN
+	_sprite_cadran.show_behind_parent = true
 	var materiau := ShaderMaterial.new()
 	materiau.shader = MASQUE_FOND_BLANC
-	cadran.material = materiau
-	add_child(cadran)
+	_sprite_cadran.material = materiau
+	add_child(_sprite_cadran)
 
 
 func _process(delta: float) -> void:
@@ -123,6 +129,7 @@ func _creer_bouton(couche: CanvasLayer, texte: String, position: Vector2, action
 	bouton.text = texte
 	bouton.position = position
 	bouton.size = Vector2(170, 52)
+	bouton.pivot_offset = bouton.size / 2.0
 	bouton.add_theme_font_size_override("font_size", 19)
 	bouton.add_theme_color_override("font_color", COULEUR_NUIT)
 	bouton.add_theme_color_override("font_hover_color", COULEUR_NUIT)
@@ -138,11 +145,23 @@ func _creer_bouton(couche: CanvasLayer, texte: String, position: Vector2, action
 	survol.set_border_width_all(3)
 	survol.set_corner_radius_all(10)
 	bouton.add_theme_stylebox_override("hover", survol)
+	bouton.mouse_entered.connect(_animer_bouton.bind(bouton, true))
+	bouton.mouse_exited.connect(_animer_bouton.bind(bouton, false))
 	bouton.pressed.connect(action)
 	couche.add_child(bouton)
 	_boutons.append(bouton)
 	if reglage:
 		_boutons_reglage.append(bouton)
+
+
+func _animer_bouton(bouton: Button, survole: bool) -> void:
+	var tween_precedent := _tweens_boutons.get(bouton) as Tween
+	if tween_precedent and tween_precedent.is_running():
+		tween_precedent.kill()
+	var tween := create_tween()
+	_tweens_boutons[bouton] = tween
+	tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(bouton, "scale", Vector2.ONE * (1.035 if survole else 1.0), 0.12)
 
 
 func _changer_heures(delta: int) -> void:
@@ -168,6 +187,7 @@ func _consommer_reglage() -> bool:
 	if _reglages >= _limite_reglages:
 		for bouton in _boutons_reglage:
 			bouton.disabled = true
+			_animer_bouton(bouton, false)
 	_maj_compteurs()
 	return true
 
@@ -197,6 +217,14 @@ func _actualiser() -> void:
 	_tween_cadran.tween_property(self, "_angle_minutes", cible_minutes, 0.4)
 	_tween_cadran.tween_property(self, "_angle_rouage_gauche", _angle_rouage_gauche + 0.7, 0.4)
 	_tween_cadran.tween_property(self, "_angle_rouage_droit", _angle_rouage_droit - 0.7, 0.4)
+	if _tween_pulsation_cadran and _tween_pulsation_cadran.is_running():
+		_tween_pulsation_cadran.kill()
+	_tween_pulsation_cadran = create_tween()
+	_tween_pulsation_cadran.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween_pulsation_cadran.tween_property(
+		_sprite_cadran, "scale", Vector2.ONE * ECHELLE_CADRAN * 1.035, 0.12)
+	_tween_pulsation_cadran.tween_property(
+		_sprite_cadran, "scale", Vector2.ONE * ECHELLE_CADRAN, 0.2)
 	var pulsation := create_tween()
 	pulsation.tween_property(_label_heure, "scale", Vector2(1.08, 1.08), 0.12)
 	pulsation.tween_property(_label_heure, "scale", Vector2.ONE, 0.2)
@@ -217,6 +245,7 @@ func _valider() -> void:
 		_valide = true
 		for bouton in _boutons:
 			bouton.disabled = true
+			_animer_bouton(bouton, false)
 		var celebration := create_tween()
 		celebration.tween_property(self, "_brillance", 1.0, 0.2)
 		celebration.tween_property(self, "_brillance", 0.0, 0.35)
@@ -227,6 +256,7 @@ func _valider() -> void:
 		await Dialogue.dire("Horloge", "Le mécanisme reprend. Un compartiment secret s'ouvre.")
 		terminer(true, 1)
 	else:
+		_signaler_erreur()
 		_reglages = mini(_reglages + 1, _limite_reglages)
 		_maj_compteurs()
 		if _reglages >= _limite_reglages:
@@ -235,12 +265,22 @@ func _valider() -> void:
 		await Dialogue.dire("Radio", "Ce n'est pas encore minuit. Ajuste les aiguilles et réessaie.")
 
 
+func _signaler_erreur() -> void:
+	if _tween_flash_erreur and _tween_flash_erreur.is_running():
+		_tween_flash_erreur.kill()
+	_flash_erreur = 0.0
+	_tween_flash_erreur = create_tween()
+	_tween_flash_erreur.tween_property(self, "_flash_erreur", 1.0, 0.06)
+	_tween_flash_erreur.tween_property(self, "_flash_erreur", 0.0, 0.3)
+
+
 func _echouer(message: String) -> void:
 	if _valide:
 		return
 	_valide = true
 	for bouton in _boutons:
 		bouton.disabled = true
+		_animer_bouton(bouton, false)
 	await Dialogue.dire("Horloge", message)
 	terminer(false, _reglages)
 
@@ -248,6 +288,19 @@ func _echouer(message: String) -> void:
 func _draw() -> void:
 	_dessiner_rouage(Vector2(440, 320), _angle_rouage_gauche)
 	_dessiner_rouage(Vector2(840, 320), _angle_rouage_droit)
+
+	if _brillance > 0.0:
+		draw_arc(
+			CENTRE_CADRAN, RAYON_CADRAN + 3.0, 0.0, TAU, 96,
+			COULEUR_OR.lerp(Color.WHITE, _brillance), 7.0 * _brillance
+		)
+	if _flash_erreur > 0.0:
+		var couleur_erreur := Color("C0392B")
+		couleur_erreur.a = _flash_erreur
+		draw_arc(
+			CENTRE_CADRAN, RAYON_CADRAN + 3.0, 0.0, TAU, 96,
+			couleur_erreur, 7.0 * _flash_erreur
+		)
 
 	draw_circle(CENTRE_CADRAN, 74, COULEUR_FACE)
 	draw_arc(CENTRE_CADRAN, 74, 0, TAU, 64, Color("B08A5E"), 2)
