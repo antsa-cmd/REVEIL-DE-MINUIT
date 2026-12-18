@@ -27,13 +27,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 	if is_instance_valid(_sprite) and not _sprite.is_playing():
 		_sprite.play()
-	if proche:
-		if not _dialogue_auto_lance and not Dialogue.actif and not Transition.occupe:
-			_dialogue_auto_lance = true
-			interagir()
-		return
-	_dialogue_auto_lance = false
-	if se_deplace and not Dialogue.actif and not Transition.occupe:
+	if not proche and se_deplace and not Dialogue.actif and not Transition.occupe:
 		if position.distance_to(_destination) < 8.0:
 			_choisir_destination()
 		position = position.move_toward(_destination, vitesse_deplacement * delta)

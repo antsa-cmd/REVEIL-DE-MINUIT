@@ -26,8 +26,12 @@ extends Node2D
 var _label_hud: Label
 var _personnage_a_parle := false
 
+func _drapeau_personnage_parle() -> String:
+	return "personnage_parle_" + nom_lieu
+
 
 func _ready() -> void:
+	_personnage_a_parle = GameState.a_drapeau(_drapeau_personnage_parle())
 	RenderingServer.set_default_clear_color(couleur_fond)
 	_creer_murs()
 	_creer_hud()
@@ -80,6 +84,7 @@ func _activer_borne() -> void:
 
 func _on_personnage_a_parle() -> void:
 	_personnage_a_parle = true
+	GameState.poser_drapeau(_drapeau_personnage_parle())
 
 
 func _personnage_associe() -> Pnj:
