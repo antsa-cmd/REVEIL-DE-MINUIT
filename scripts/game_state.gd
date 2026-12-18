@@ -22,12 +22,14 @@ var minijeu_en_cours := ""
 ## Relique choisie dans le hall avant de commencer l'exploration.
 var relique_equipee := ""
 var sablier_recupere := false
+var position_boite_musique := Vector2(-1, -1)
 
 const FICHIER_SAUVEGARDE := "user://minuit.save"
 
 func _ready() -> void:
 	_creer_actions()
-	_charger()
+	# Chaque lancement démarre une nouvelle partie, sans reprendre la sauvegarde précédente.
+	reinitialiser()
 
 
 # --- Drapeaux ---------------------------------------------------------------
@@ -100,6 +102,7 @@ func reinitialiser() -> void:
 	minijeu_en_cours = ""
 	relique_equipee = ""
 	sablier_recupere = false
+	position_boite_musique = Vector2(-1, -1)
 	_effacer_sauvegarde()
 
 
@@ -113,27 +116,6 @@ func sauvegarder() -> void:
 	var erreur := sauvegarde.save(FICHIER_SAUVEGARDE)
 	if erreur != OK:
 		push_error("Impossible de sauvegarder la partie.")
-
-
-func _charger() -> void:
-	var sauvegarde := ConfigFile.new()
-	if sauvegarde.load(FICHIER_SAUVEGARDE) != OK:
-		return
-	var valeurs = sauvegarde.get_value("partie", "drapeaux", {})
-	if valeurs is Dictionary:
-		drapeaux = valeurs
-	valeurs = sauvegarde.get_value("partie", "inventaire", [])
-	if valeurs is Array:
-		inventaire.assign(valeurs)
-	valeurs = sauvegarde.get_value("partie", "minijeux", {})
-	if valeurs is Dictionary:
-		minijeux = valeurs
-	relique_equipee = str(sauvegarde.get_value("partie", "relique_equipee", ""))
-	sablier_recupere = bool(sauvegarde.get_value("partie", "sablier_recupere", false))
-	# Les anciennes sauvegardes avaient un bouton d'équipement dans le HUD :
-	# on les fait migrer vers le vrai ramassage dans le hall.
-	if not sauvegarde.has_section_key("partie", "sablier_recupere") and relique_equipee == "Sablier de Mara":
-		relique_equipee = ""
 
 
 func _effacer_sauvegarde() -> void:
