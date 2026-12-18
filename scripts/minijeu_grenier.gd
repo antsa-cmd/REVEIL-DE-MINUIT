@@ -22,6 +22,7 @@ var _numeros: Array[Label] = []
 var _selection := -1
 var _resolu := false
 var _label_etat: Label
+var _positions_cartes: Array[Vector2] = []
 
 
 func _ready() -> void:
@@ -70,8 +71,10 @@ func _creer_interface() -> void:
 		var position := Vector2(50 + i * 236, 250)
 		var carte := Button.new()
 		carte.position = position
+		_positions_cartes.append(position)
 		carte.size = Vector2(210, 200)
 		carte.pressed.connect(_selectionner.bind(i))
+		carte.z_index = 1
 		couche.add_child(carte)
 		_cartes.append(carte)
 
@@ -123,8 +126,12 @@ func _creer_bouton(couche: CanvasLayer, texte: String, position: Vector2, action
 func _selectionner(index: int) -> void:
 	if _resolu:
 		return
+	if _selection >= 0 and _selection < _cartes.size():
+		_cartes[_selection].z_index = 1
+		_animer_carte(_cartes[_selection], false)
 	_selection = index
-	_animer_carte(_cartes[index])
+	_cartes[index].z_index = 2
+	_animer_carte(_cartes[index], true)
 	_label_etat.text = "Souvenir sélectionné : " + _ordre[index]
 	_actualiser_cartes()
 
@@ -147,9 +154,19 @@ func _deplacer(direction: int) -> void:
 	var souvenir := _ordre[_selection]
 	_ordre[_selection] = _ordre[destination]
 	_ordre[destination] = souvenir
+	var carte_active := _cartes[_selection]
+	var carte_voisine := _cartes[destination]
+	_cartes[_selection] = carte_voisine
+	_cartes[destination] = carte_active
+	var position_temporaire := _positions_cartes[_selection]
+	_positions_cartes[_selection] = _positions_cartes[destination]
+	_positions_cartes[destination] = position_temporaire
+	_cartes[_selection].z_index = 1
 	_selection = destination
+	_cartes[_selection].z_index = 2
 	_actualiser_cartes()
-	_animer_carte(_cartes[destination])
+	_animer_deplacement(_cartes[_selection], _positions_cartes[_selection] + Vector2(0, -10))
+	_animer_deplacement(_cartes[_selection - direction], _positions_cartes[_selection - direction])
 
 
 func _actualiser_cartes() -> void:
@@ -161,11 +178,12 @@ func _actualiser_cartes() -> void:
 
 
 func _styler_carte(carte: Button, selectionnee: bool) -> void:
-	var fond := Color("E8B96B") if selectionnee else Color(0.84, 0.77, 0.62, 0.68)
+	var fond := Color(0.84, 0.77, 0.62, 0.68)
 	var bordure := Color("FFF0C2") if selectionnee else Color("725A45")
 	for etat in ["normal", "hover", "pressed"]:
 		var style := StyleBoxFlat.new()
 		style.bg_color = fond
+		style.bg_color.a = 0.48 if selectionnee else 0.68
 		style.border_color = bordure
 		style.set_border_width_all(3 if selectionnee else 2)
 		style.set_corner_radius_all(8)
@@ -174,11 +192,21 @@ func _styler_carte(carte: Button, selectionnee: bool) -> void:
 	carte.add_theme_color_override("font_pressed_color", Color("30261F"))
 
 
-func _animer_carte(carte: Button) -> void:
+func _animer_carte(carte: Button, selectionnee: bool) -> void:
 	carte.pivot_offset = carte.size / 2.0
+	var cible_position := Vector2(0, -10) if selectionnee else Vector2.ZERO
+	var cible_echelle := Vector2(1.035, 1.035) if selectionnee else Vector2.ONE
 	var tween := create_tween()
-	tween.tween_property(carte, "scale", Vector2(1.045, 1.045), 0.09)
-	tween.tween_property(carte, "scale", Vector2.ONE, 0.18)
+	tween.set_parallel(true)
+	tween.tween_property(carte, "position", _positions_cartes[_cartes.find(carte)] + cible_position, 0.12)
+	tween.tween_property(carte, "scale", cible_echelle, 0.12)
+
+
+func _animer_deplacement(carte: Button, destination: Vector2) -> void:
+	var origine := carte.position
+	carte.position = origine + Vector2(0, -18)
+	var tween := create_tween()
+	tween.tween_property(carte, "position", destination, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _valider() -> void:
