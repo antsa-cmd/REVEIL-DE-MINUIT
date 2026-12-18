@@ -1,6 +1,6 @@
 extends Minijeu
 
-const CENTRE_CADRAN := Vector2(640, 290)
+const CENTRE_CADRAN := Vector2(640, 320)
 const RAYON_CADRAN := 150.0
 const COULEUR_NUIT := Color("172238")
 const COULEUR_OR := Color("E8B96B")
@@ -93,7 +93,7 @@ func _creer_interface() -> void:
 
 	_label_heure = Label.new()
 	_label_heure.text = "04:35"
-	_label_heure.position = Vector2(520, 460)
+	_label_heure.position = Vector2(520, 475)
 	_label_heure.size = Vector2(240, 46)
 	_label_heure.pivot_offset = Vector2(120, 23)
 	_label_heure.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -246,8 +246,8 @@ func _echouer(message: String) -> void:
 
 
 func _draw() -> void:
-	_dessiner_rouage(Vector2(440, 290), _angle_rouage_gauche)
-	_dessiner_rouage(Vector2(840, 290), _angle_rouage_droit)
+	_dessiner_rouage(Vector2(440, 320), _angle_rouage_gauche)
+	_dessiner_rouage(Vector2(840, 320), _angle_rouage_droit)
 
 	draw_circle(CENTRE_CADRAN, 74, COULEUR_FACE)
 	draw_arc(CENTRE_CADRAN, 74, 0, TAU, 64, Color("B08A5E"), 2)
