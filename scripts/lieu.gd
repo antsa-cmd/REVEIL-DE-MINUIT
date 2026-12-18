@@ -45,6 +45,8 @@ func _sequence_arrivee() -> void:
 	if dialogue_arrivee != "" and not GameState.a_drapeau("vu_" + nom_lieu):
 		GameState.poser_drapeau("vu_" + nom_lieu)
 		await Dialogue.jouer(dialogue_arrivee)
+	if minijeu_nom == "chambre" and GameState.minijeu_reussi(minijeu_nom):
+		await Dialogue.dire("", "Défi déjà terminé.")
 	# Le joueur garde la main : il peut explorer, parler aux personnages et
 	# lancer le défi depuis la borne quand il est prêt.
 
@@ -54,7 +56,7 @@ func lancer_minijeu() -> void:
 	if minijeu_scene == "" or Dialogue.actif or Transition.occupe:
 		return
 	if GameState.minijeu_reussi(minijeu_nom):
-		Dialogue.dire("", "Ce défi est déjà réussi.")
+		Dialogue.dire("", "Défi déjà terminé.")
 		return
 	GameState.minijeu_en_cours = minijeu_nom
 	GameState.lieu_retour = scene_file_path

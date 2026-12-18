@@ -104,20 +104,21 @@ func _creer_interface() -> void:
 func _montrer_manche() -> void:
 	_saisie_active = false
 	_position_saisie = 0
-	while _sequence.size() < _manche + 2:
+	var longueur_sequence := 3 + _manche * 2
+	while _sequence.size() < longueur_sequence:
 		var nouvel_index := _rng.randi_range(0, NOMS.size() - 1)
 		while not _sequence.is_empty() and nouvel_index == _sequence.back():
 			nouvel_index = _rng.randi_range(0, NOMS.size() - 1)
 		_sequence.append(nouvel_index)
-	_label_etat.text = "Manche %d / 3 : regarde les photos qui s'allument." % [_manche + 1]
+	_label_etat.text = "Manche %d / 3 : mémorise les %d photos." % [_manche + 1, longueur_sequence]
 	await get_tree().create_timer(0.6).timeout
-	for i in range(_manche + 2):
+	for i in range(longueur_sequence):
 		var index := _sequence[i]
 		_appliquer_style(_boutons[index], Color("FFD54F"), Color.WHITE)
-		await get_tree().create_timer(0.55).timeout
+		await get_tree().create_timer(0.5).timeout
 		_appliquer_style(_boutons[index], COULEUR_BOUTON, Color("D8C7A5"))
-		await get_tree().create_timer(0.22).timeout
-	_label_etat.text = "À toi : clique les %d photos dans le même ordre." % [_manche + 2]
+		await get_tree().create_timer(0.15).timeout
+	_label_etat.text = "À toi : clique les %d photos dans le même ordre." % longueur_sequence
 	_saisie_active = true
 
 
@@ -165,14 +166,16 @@ func _choisir(index: int) -> void:
 		return
 
 	_position_saisie += 1
-	if _position_saisie < _manche + 2:
-		_label_etat.text = "Correct : %d / %d. Continue." % [_position_saisie, _manche + 2]
+	var longueur_sequence := 3 + _manche * 2
+	if _position_saisie < longueur_sequence:
+		_label_etat.text = "Correct : %d / %d. Continue." % [_position_saisie, longueur_sequence]
 		return
 
 	_saisie_active = false
 	_manche += 1
 	if _manche < 3:
-		_label_etat.text = "Parfait ! Le motif s'allonge..."
+		_label_etat.text = "Parfait ! Une nouvelle séquence arrive..."
+		_sequence.clear()
 		await get_tree().create_timer(0.7).timeout
 		await _montrer_manche()
 		return
