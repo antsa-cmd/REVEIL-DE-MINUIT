@@ -1,10 +1,13 @@
 extends Lieu
 
 const FOND_SALON := preload("res://images/le salon/Gemini_Generated_Image_8ced68f75c6130f5.jpeg")
+const MUSIQUE_AMBIANCE := preload("res://music/universfield-tranquil-music-box-165984.mp3")
+const TIC_TAC_HORLOGE := preload("res://music/dragon-studio-clock-ticking-sfx-467486.mp3")
 
 var _lueur_ambiante: GradientTexture2D
 var _lueur_lunaire: GradientTexture2D
 var _ombre_meubles: GradientTexture2D
+var _lecteur_tic_tac: AudioStreamPlayer
 var _temps_lumiere := 0.0
 
 
@@ -12,7 +15,37 @@ func _ready() -> void:
 	couleur_fond = Color("46566B")
 	_creer_lueurs()
 	_creer_collisions_meubles()
+	_creer_audio()
+	var horloge := get_node_or_null("Borne") as Interactif
+	if horloge != null:
+		horloge.proximite_changee.connect(_on_horloge_proche)
 	super._ready()
+
+
+func _creer_audio() -> void:
+	var musique := AudioStreamPlayer.new()
+	musique.name = "MusiqueAmbiance"
+	var flux_musique := MUSIQUE_AMBIANCE.duplicate() as AudioStreamMP3
+	flux_musique.loop = true
+	musique.stream = flux_musique
+	musique.volume_db = -20.0
+	add_child(musique)
+	musique.play()
+
+	_lecteur_tic_tac = AudioStreamPlayer.new()
+	_lecteur_tic_tac.name = "TicTacHorloge"
+	var flux_tic_tac := TIC_TAC_HORLOGE.duplicate() as AudioStreamMP3
+	flux_tic_tac.loop = true
+	_lecteur_tic_tac.stream = flux_tic_tac
+	_lecteur_tic_tac.volume_db = -14.0
+	add_child(_lecteur_tic_tac)
+
+
+func _on_horloge_proche(est_proche: bool) -> void:
+	if est_proche:
+		_lecteur_tic_tac.play()
+	else:
+		_lecteur_tic_tac.stop()
 
 
 func _process(delta: float) -> void:

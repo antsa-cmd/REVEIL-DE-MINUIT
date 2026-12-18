@@ -5,6 +5,7 @@ extends Area2D
 ## (la borne d'un minijeu, par exemple).
 
 signal active
+signal proximite_changee(proche: bool)
 
 @export var libelle := "Borne"
 @export var image_objet: Texture2D
@@ -39,7 +40,10 @@ func interagir() -> void:
 
 
 func set_proche(valeur: bool) -> void:
+	if proche == valeur:
+		return
 	proche = valeur
+	proximite_changee.emit(proche)
 	queue_redraw()
 
 
