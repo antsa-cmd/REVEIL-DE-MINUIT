@@ -8,10 +8,25 @@ signal active
 
 @export var libelle := "Borne"
 @export var image_objet: Texture2D
+@export var detourer_fond_blanc := false
+@export var taille_image := 69.0
 
 ## Vrai quand le joueur est à portée (mis à jour par le joueur).
 var proche := false
 var _temps := 0.0
+
+
+func _ready() -> void:
+	if not image_objet or not detourer_fond_blanc:
+		return
+	var sprite := Sprite2D.new()
+	sprite.texture = image_objet
+	var taille_max := maxi(image_objet.get_width(), image_objet.get_height())
+	sprite.scale = Vector2.ONE * (taille_image / float(taille_max))
+	var materiau := ShaderMaterial.new()
+	materiau.shader = preload("res://shaders/fond_blanc_transparent.gdshader")
+	sprite.material = materiau
+	add_child(sprite)
 
 
 func _process(delta: float) -> void:
@@ -32,10 +47,18 @@ func _draw() -> void:
 	var pulsation := sin(_temps * 2.4) * 2.0
 	draw_circle(Vector2(0, 4), 36 + pulsation, Color(0.91, 0.73, 0.42, 0.10 if not proche else 0.22))
 	if image_objet:
-		draw_set_transform(Vector2.ZERO, PI / 2.0, Vector2(0.72, 0.72))
-		draw_texture_rect(image_objet, Rect2(-48, -48, 96, 96), false)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		_dessiner_texte(libelle, Vector2(0, -55))
+		if not detourer_fond_blanc:
+			draw_set_transform(Vector2.ZERO, PI / 2.0, Vector2(0.72, 0.72))
+			draw_texture_rect(image_objet, Rect2(-48, -48, 96, 96), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if proche and detourer_fond_blanc:
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.6, 0.75))
+			draw_arc(
+				Vector2.ZERO, 40.0 + pulsation, 0.0, TAU, 48,
+				Color(0.91, 0.73, 0.42, 0.68), 2.0
+			)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_dessiner_texte(libelle, Vector2(0, 52) if detourer_fond_blanc else Vector2(0, -55))
 		_dessiner_invite()
 		return
 	draw_circle(Vector2(0, 2), 27, Color("201914"))
