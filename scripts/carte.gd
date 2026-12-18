@@ -298,7 +298,7 @@ func _creer_barriere_hall() -> void:
 
 
 func _creer_musique_hall() -> void:
-	var piste := preload("res://music/son_arriere.mp3") as AudioStreamMP3
+	var piste := preload("res://son/son_arriere.mp3") as AudioStreamMP3
 	piste.loop = true
 	var lecteur := AudioStreamPlayer.new()
 	lecteur.stream = piste
@@ -322,7 +322,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _porte_est_ouverte(portail):
 		Dialogue.dire("Porte", str(portail["message"]))
 		return
-	Transition.aller_vers(str(portail["destination"]))
+	Transition.aller_vers(str(portail["destination"]), 0.35, "ouvrir")
 
 
 func _portail_proche() -> int:

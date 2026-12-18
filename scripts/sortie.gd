@@ -34,7 +34,7 @@ func _on_body_entered(corps: Node2D) -> void:
 		Dialogue.dire("", "Ce lieu reste à construire.")
 		return
 	GameState.point_arrivee = point_arrivee
-	Transition.aller_vers(destination)
+	Transition.aller_vers(destination, 0.35, "fermer")
 
 
 func _draw() -> void:
