@@ -4,6 +4,13 @@ const ORDRE_CORRECT: Array[String] = [
 	"Dessin d'enfant", "Train miniature", "Boîte rouge", "Photographie", "Lettre de Noé",
 ]
 const CENTRES_CARTES := [Vector2(155, 350), Vector2(391, 350), Vector2(627, 350), Vector2(863, 350), Vector2(1099, 350)]
+const IMAGES_SOUVENIRS := {
+	"Dessin d'enfant": preload("res://images/fond-mini-jeux-3/dessin.jpg"),
+	"Train miniature": preload("res://images/fond-mini-jeux-3/train.jpg"),
+	"Boîte rouge": preload("res://images/fond-mini-jeux-3/boite.jpg"),
+	"Photographie": preload("res://images/fond-mini-jeux-3/photographie.jpg"),
+	"Lettre de Noé": preload("res://images/fond-mini-jeux-3/lettre.jpg"),
+}
 
 var _ordre: Array[String] = [
 	"Photographie", "Lettre de Noé", "Train miniature", "Dessin d'enfant", "Boîte rouge",
@@ -219,17 +226,10 @@ func _dessiner_caisse(position: Vector2, taille: Vector2) -> void:
 
 
 func _dessiner_souvenir(nom: String, centre: Vector2) -> void:
-	match nom:
-		"Dessin d'enfant":
-			_dessiner_dessin(centre)
-		"Train miniature":
-			_dessiner_train(centre)
-		"Boîte rouge":
-			_dessiner_boite(centre)
-		"Photographie":
-			_dessiner_photo(centre)
-		"Lettre de Noé":
-			_dessiner_lettre(centre)
+	var image: Texture2D = IMAGES_SOUVENIRS.get(nom)
+	if image:
+		var taille := Vector2(150, 112)
+		draw_texture_rect(image, Rect2(centre - taille / 2.0, taille), false)
 
 
 func _dessiner_dessin(centre: Vector2) -> void:
