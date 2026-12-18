@@ -17,9 +17,11 @@ var _ordre: Array[String] = [
 	"Photographie", "Lettre de Noé", "Train miniature", "Dessin d'enfant", "Boîte rouge",
 ]
 var _cartes: Array[Button] = []
+var _images: Array[TextureRect] = []
 var _etiquettes: Array[Label] = []
 var _numeros: Array[Label] = []
 var _selection := -1
+var _carte_selectionnee: Button
 var _resolu := false
 var _label_etat: Label
 var _positions_cartes: Array[Vector2] = []
@@ -71,24 +73,33 @@ func _creer_interface() -> void:
 		var position := Vector2(50 + i * 236, 250)
 		var carte := Button.new()
 		carte.position = position
-		_positions_cartes.append(position)
 		carte.size = Vector2(210, 200)
 		carte.pressed.connect(_selectionner.bind(i))
 		carte.z_index = 1
 		couche.add_child(carte)
 		_cartes.append(carte)
+		_positions_cartes.append(position)
+		var image := TextureRect.new()
+		image.name = "ImageSouvenir"
+		image.position = Vector2(25, 38)
+		image.size = Vector2(160, 105)
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		carte.add_child(image)
+		_images.append(image)
 
 		var numero := Label.new()
-		numero.position = position + Vector2(10, 8)
+		numero.position = Vector2(10, 8)
 		numero.size = Vector2(32, 30)
 		numero.add_theme_font_size_override("font_size", 20)
 		numero.add_theme_color_override("font_color", Color("725A45"))
 		numero.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		couche.add_child(numero)
+		carte.add_child(numero)
 		_numeros.append(numero)
 
 		var etiquette := Label.new()
-		etiquette.position = position + Vector2(5, 151)
+		etiquette.position = Vector2(5, 151)
 		etiquette.size = Vector2(200, 42)
 		etiquette.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		etiquette.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -96,7 +107,7 @@ func _creer_interface() -> void:
 		etiquette.add_theme_font_size_override("font_size", 18)
 		etiquette.add_theme_color_override("font_color", Color("30261F"))
 		etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		couche.add_child(etiquette)
+		carte.add_child(etiquette)
 		_etiquettes.append(etiquette)
 
 	_creer_bouton(couche, "← Déplacer", Vector2(430, 480), _deplacer_gauche)
@@ -126,12 +137,13 @@ func _creer_bouton(couche: CanvasLayer, texte: String, position: Vector2, action
 func _selectionner(index: int) -> void:
 	if _resolu:
 		return
-	if _selection >= 0 and _selection < _cartes.size():
-		_cartes[_selection].z_index = 1
-		_animer_carte(_cartes[_selection], false)
+	if is_instance_valid(_carte_selectionnee):
+		_carte_selectionnee.z_index = 1
+		_animer_carte(_selection, false)
 	_selection = index
-	_cartes[index].z_index = 2
-	_animer_carte(_cartes[index], true)
+	_carte_selectionnee = _cartes[index]
+	_carte_selectionnee.z_index = 2
+	_animer_carte(index, true)
 	_label_etat.text = "Souvenir sélectionné : " + _ordre[index]
 	_actualiser_cartes()
 
@@ -154,26 +166,47 @@ func _deplacer(direction: int) -> void:
 	var souvenir := _ordre[_selection]
 	_ordre[_selection] = _ordre[destination]
 	_ordre[destination] = souvenir
-	var carte_active := _cartes[_selection]
-	var carte_voisine := _cartes[destination]
-	_cartes[_selection] = carte_voisine
-	_cartes[destination] = carte_active
-	var position_temporaire := _positions_cartes[_selection]
-	_positions_cartes[_selection] = _positions_cartes[destination]
-	_positions_cartes[destination] = position_temporaire
-	_cartes[_selection].z_index = 1
+	var image_active := _images[_selection]
+	var image_voisine := _images[destination]
+	var depart_active := image_active.position
+	var depart_voisine := image_voisine.position
+	var etiquette_active := _etiquettes[_selection].position
+	var etiquette_voisine := _etiquettes[destination].position
+	var numero_active := _numeros[_selection].position
+	var numero_voisin := _numeros[destination].position
+	var texture_active := image_active.texture
+	var texture_voisine := image_voisine.texture
+	var texte_active := _etiquettes[_selection].text
+	var texte_voisin := _etiquettes[destination].text
+	var nombre_active := _numeros[_selection].text
+	var nombre_voisin := _numeros[destination].text
+	# Les cases restent fixes. Seuls les contenus échangés glissent entre elles.
+	image_active.texture = texture_voisine
+	image_voisine.texture = texture_active
+	_etiquettes[_selection].text = texte_voisin
+	_etiquettes[destination].text = texte_active
+	_numeros[_selection].text = nombre_voisin
+	_numeros[destination].text = nombre_active
+	_etiquettes[_selection].position = etiquette_voisine
+	_etiquettes[destination].position = etiquette_active
+	_numeros[_selection].position = numero_voisin
+	_numeros[destination].position = numero_active
 	_selection = destination
-	_cartes[_selection].z_index = 2
+	_carte_selectionnee = _cartes[_selection]
+	for i in range(_cartes.size()):
+		_cartes[i].z_index = 2 if i == _selection else 1
+		_styler_carte(_cartes[i], i == _selection)
+	_animer_contenu(image_active, depart_active, Vector2(25, 38))
+	_animer_contenu(image_voisine, depart_voisine, Vector2(25, 38))
 	_actualiser_cartes()
-	_animer_deplacement(_cartes[_selection], _positions_cartes[_selection] + Vector2(0, -10))
-	_animer_deplacement(_cartes[_selection - direction], _positions_cartes[_selection - direction])
 
 
 func _actualiser_cartes() -> void:
 	for i in range(_cartes.size()):
+		_images[i].texture = IMAGES_SOUVENIRS[_ordre[i]]
 		_etiquettes[i].text = _ordre[i]
 		_numeros[i].text = str(i + 1)
-		_styler_carte(_cartes[i], i == _selection)
+		_styler_carte(_cartes[i], _cartes[i] == _carte_selectionnee)
 	queue_redraw()
 
 
@@ -192,21 +225,23 @@ func _styler_carte(carte: Button, selectionnee: bool) -> void:
 	carte.add_theme_color_override("font_pressed_color", Color("30261F"))
 
 
-func _animer_carte(carte: Button, selectionnee: bool) -> void:
-	carte.pivot_offset = carte.size / 2.0
-	var cible_position := Vector2(0, -10) if selectionnee else Vector2.ZERO
-	var cible_echelle := Vector2(1.035, 1.035) if selectionnee else Vector2.ONE
+func _animer_carte(index: int, selectionnee: bool) -> void:
+	var carte := _cartes[index]
+	var image := _images[index]
+	var etiquette := _etiquettes[index]
+	var numero := _numeros[index]
+	var decalage := Vector2(0, -8) if selectionnee else Vector2.ZERO
 	var tween := create_tween()
 	tween.set_parallel(true)
-	tween.tween_property(carte, "position", _positions_cartes[_cartes.find(carte)] + cible_position, 0.12)
-	tween.tween_property(carte, "scale", cible_echelle, 0.12)
+	tween.tween_property(image, "position", Vector2(25, 38) + decalage, 0.12)
+	tween.tween_property(etiquette, "position", Vector2(5, 151) + decalage, 0.12)
+	tween.tween_property(numero, "position", Vector2(10, 8) + decalage, 0.12)
 
 
-func _animer_deplacement(carte: Button, destination: Vector2) -> void:
-	var origine := carte.position
-	carte.position = origine + Vector2(0, -18)
+func _animer_contenu(contenu: Control, origine: Vector2, destination: Vector2) -> void:
+	contenu.position = origine + Vector2(0, -12)
 	var tween := create_tween()
-	tween.tween_property(carte, "position", destination, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(contenu, "position", destination, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _valider() -> void:
@@ -244,8 +279,6 @@ func _draw() -> void:
 	draw_rect(Rect2(38, 240, 1204, 224), Color("624832"), false, 3)
 	_dessiner_caisse(Vector2(64, 558), Vector2(140, 110))
 	_dessiner_caisse(Vector2(1180, 548), Vector2(150, 128))
-	for i in range(_ordre.size()):
-		_dessiner_souvenir(_ordre[i], CENTRES_CARTES[i])
 
 
 func _dessiner_caisse(position: Vector2, taille: Vector2) -> void:
@@ -254,13 +287,6 @@ func _dessiner_caisse(position: Vector2, taille: Vector2) -> void:
 	draw_rect(Rect2(position - taille / 2.0 + Vector2(8, 8), taille - Vector2(16, 16)), Color("956943"), false, 3)
 	draw_line(position + Vector2(-taille.x / 2.0 + 20, 0), position + Vector2(taille.x / 2.0 - 20, 0), Color("493526"), 4)
 	draw_rect(Rect2(position + Vector2(-6, -8), Vector2(12, 16)), Color("C29A6A"))
-
-
-func _dessiner_souvenir(nom: String, centre: Vector2) -> void:
-	var image: Texture2D = IMAGES_SOUVENIRS.get(nom)
-	if image:
-		var taille := Vector2(150, 112)
-		draw_texture_rect(image, Rect2(centre - taille / 2.0, taille), false)
 
 
 func _dessiner_dessin(centre: Vector2) -> void:
