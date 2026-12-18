@@ -6,6 +6,7 @@ const COULEUR_BOIS_CLAIR := Color("A77B52")
 const COULEUR_OR := Color("E8B96B")
 const COULEUR_BEIGE := Color("D8C7A5")
 const FOND_HALL := preload("res://images/arriere/arriere.jpeg")
+const SON_SABLIER: AudioStreamMP3 = preload("res://son/sablier.mp3")
 
 var _joueur: CharacterBody2D
 var _portails: Array[Dictionary] = []
@@ -366,10 +367,20 @@ func _ouvrir_choix_relique() -> void:
 
 
 func _prendre_sablier() -> void:
+	_jouer_effet(SON_SABLIER)
 	GameState.choisir_relique("Sablier de Mara")
 	_sprite_sablier.visible = false
 	_fermer_choix_relique()
 	_maj_etat_relique()
+
+
+func _jouer_effet(son: AudioStreamMP3) -> void:
+	var lecteur := AudioStreamPlayer.new()
+	lecteur.stream = son
+	lecteur.volume_db = -4.0
+	add_child(lecteur)
+	lecteur.finished.connect(lecteur.queue_free)
+	lecteur.play()
 
 
 func _laisser_sablier() -> void:
