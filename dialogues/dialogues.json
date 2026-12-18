@@ -4,6 +4,7 @@
   "chambre_mara": {"nom": "Mara", "lignes": ["La boîte à musique joue encore son vieux motif.", "Observe les objets qui s'allument, puis reproduis le motif.", "Chaque manche ajoute un objet à la séquence."]},
   "chambre_note": {"nom": "Note", "lignes": ["« La mémoire se cache là où l'on range les promesses. »", "Un petit symbole est dessiné près de la signature.", "Il ressemble à la boîte à musique."]},
   "chambre_apres": {"nom": "Mara", "lignes": ["C'est elle. L'aiguille était cachée depuis longtemps.", "Garde-la précieusement.", "Elle appartient à l'horloge du salon."]},
+  "chambre_noe": {"nom": "Noé", "lignes": ["La boîte à musique garde un motif que tu connais.", "Regarde les objets qui s'allument, puis reproduis l'ordre.", "Mara pense que l'aiguille du réveil se trouve dans la boîte."]},
   "chambre_reveil": {"nom": "Réveil", "lignes": ["Les aiguilles sont absentes.", "Le boîtier porte trois petites marques.", "Une boîte à musique semble plus lourde qu'avant."]},
   "salon_arrivee": {"nom": "Narrateur", "lignes": ["Le salon sent le bois ancien et la poussière.", "Le feu n'a pas été allumé depuis des années.", "Le radio diffuse une voix dans le silence."]},
   "salon_radio": {"nom": "Radio", "lignes": ["« La maison retrouvera la mémoire à minuit. Remets les deux aiguilles sur le douze. »", "La voix reste quelques secondes.", "Puis l'antenne se tait."]},

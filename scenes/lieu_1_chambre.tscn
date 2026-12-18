@@ -27,12 +27,21 @@ libelle = "Retour à la carte"
 taille = Vector2(260, 70)
 
 [node name="Mara" parent="." instance=ExtResource("4")]
-position = Vector2(300, 310)
+position = Vector2(320, 500)
 nom_affiche = "Mara"
 dialogue_id = "chambre_mara"
 dialogue_apres = "chambre_apres"
 drapeau_apres = "minijeu_chambre_reussi"
 couleur = Color(0.91, 0.725, 0.42, 1)
+se_deplace = true
+zone_deplacement = Rect2(230, 430, 850, 180)
+
+[node name="Noe" parent="." instance=ExtResource("4")]
+position = Vector2(1000, 500)
+nom_affiche = "Noé"
+dialogue_id = "chambre_noe"
+se_deplace = true
+zone_deplacement = Rect2(230, 430, 850, 180)
 
 [node name="Borne" parent="." instance=ExtResource("5")]
 position = Vector2(980, 90)

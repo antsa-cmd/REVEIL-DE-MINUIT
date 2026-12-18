@@ -11,8 +11,14 @@ extends Interactif
 @export var dialogue_apres := ""
 @export var drapeau_apres := ""
 @export var couleur := Color("E4572E")
+@export var se_deplace := false
+@export var zone_deplacement := Rect2(220, 430, 850, 180)
+@export var vitesse_deplacement := 48.0
 
 var _sprite: AnimatedSprite2D
+var _destination := Vector2.ZERO
+var _rng := RandomNumberGenerator.new()
+var _dialogue_auto_lance := false
 
 
 func _process(delta: float) -> void:
@@ -20,10 +26,29 @@ func _process(delta: float) -> void:
 	queue_redraw()
 	if is_instance_valid(_sprite) and not _sprite.is_playing():
 		_sprite.play()
+	if proche:
+		if not _dialogue_auto_lance and not Dialogue.actif and not Transition.occupe:
+			_dialogue_auto_lance = true
+			interagir()
+		return
+	_dialogue_auto_lance = false
+	if se_deplace and not Dialogue.actif and not Transition.occupe:
+		if position.distance_to(_destination) < 8.0:
+			_choisir_destination()
+		position = position.move_toward(_destination, vitesse_deplacement * delta)
 
 
 func _ready() -> void:
+	_rng.randomize()
+	_choisir_destination()
 	_creer_sprite()
+
+
+func _choisir_destination() -> void:
+	_destination = Vector2(
+		_rng.randf_range(zone_deplacement.position.x, zone_deplacement.end.x),
+		_rng.randf_range(zone_deplacement.position.y, zone_deplacement.end.y)
+	)
 
 
 func _creer_sprite() -> void:
