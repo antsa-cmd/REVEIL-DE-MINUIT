@@ -11,6 +11,7 @@ const IMAGES_SOUVENIRS := {
 	"Photographie": preload("res://images/fond-mini-jeux-3/photographie.jpg"),
 	"Lettre de Noé": preload("res://images/fond-mini-jeux-3/lettre.jpg"),
 }
+const FOND_GRENIER: Texture2D = preload("res://images/fond-mini-jeux-3/grnier.jpeg")
 
 var _ordre: Array[String] = [
 	"Photographie", "Lettre de Noé", "Train miniature", "Dessin d'enfant", "Boîte rouge",
