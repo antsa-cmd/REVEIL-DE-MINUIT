@@ -66,7 +66,7 @@ func _creer_portails() -> void:
 
 func _creer_sablier() -> void:
 	_sprite_sablier = Sprite2D.new()
-	_sprite_sablier.texture = preload("res://images/le salon/7b1OerpK.jpeg")
+	_sprite_sablier.texture = preload("res://images/le salon/Shakespeare Day.png")
 	_sprite_sablier.position = _position_relique
 	_sprite_sablier.scale = Vector2(0.2, 0.2)
 	_sprite_sablier.visible = not GameState.sablier_recupere

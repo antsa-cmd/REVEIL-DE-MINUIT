@@ -5,7 +5,7 @@ const RAYON_CADRAN := 150.0
 const COULEUR_NUIT := Color("172238")
 const COULEUR_OR := Color("E8B96B")
 const COULEUR_FACE := Color("F3EFE6")
-const HORLOGE := preload("res://images/le salon/IjO2OcXA.jpeg")
+const HORLOGE := preload("res://images/le salon/télécharger (75).png")
 const MASQUE_FOND_BLANC := preload("res://shaders/fond_blanc_transparent.gdshader")
 
 var heures := 4

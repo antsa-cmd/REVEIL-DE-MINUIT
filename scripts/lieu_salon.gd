@@ -1,7 +1,7 @@
 extends Lieu
 
-const FOND_SALON := preload("res://images/le salon/Living room with desk, sofa and other furniture view from above_ Casual interior top vie.jpeg")
-const TAILLE_FOND := Vector2(735.0, 490.0)
+const FOND_SALON := preload("res://images/le salon/Descargar salón interior vista superior sofá, tv, sillones gratis(1).jpeg")
+const TAILLE_FOND := Vector2(736.0, 523.0)
 const ECHELLE_FOND := 1280.0 / TAILLE_FOND.x
 const DECALAGE_FOND_Y := (720.0 - TAILLE_FOND.y * ECHELLE_FOND) / 2.0
 
