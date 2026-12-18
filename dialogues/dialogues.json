@@ -24,5 +24,8 @@
   "fin_decouverte": {"nom": "Mara", "lignes": ["Tu étais autrefois l'enfant de cette maison.", "Les objets ont été laissés ici pour toi.", "Noé ne devait pas être retrouvé.", "Il devait être reconnu."]},
   "fin_noe": {"nom": "Noé", "lignes": ["Je savais que tu reviendrais.", "Tu avais peur d'oublier la maison.", "Alors tu as laissé ces morceaux de toi partout.", "Tu avais préparé ce chemin pour ton propre souvenir."]},
   "fin_message": {"nom": "Message sur la photographie", "lignes": ["« Lorsque le temps reviendra, reviens à nous. »", "« Cette maison n'est pas fermée. Elle t'attend. »", "« Noé »"]},
-  "fin_victoire": {"nom": "Narrateur", "lignes": ["L'horloge recommence à battre.", "La lumière revient dans toute la maison.", "Le mystère n'était pas une prison.", "C'était une promesse que tu t'étais faite à toi-même."]}
+  "fin_victoire": {"nom": "Narrateur", "lignes": ["L'horloge recommence à battre.", "La lumière revient dans toute la maison.", "Le mystère n'était pas une prison.", "C'était une promesse que tu t'étais faite à toi-même."]},
+  "fin_scene_arrivee": {"nom": "Narrateur", "lignes": ["La dernière lettre se pose sur la photographie.", "Au même instant, l'horloge du grenier se remet à battre.", "Un rayon de lune traverse la fenêtre et éclaire l'escalier."]},
+  "fin_scene_noe": {"nom": "Noé", "lignes": ["Tu te souviens de notre cabane sous l'escalier ?", "Tu disais qu'on pourrait y revenir même quand on serait grands.", "J'ai attendu que tu retrouves le chemin."]},
+  "fin_scene_mara": {"nom": "Mara", "lignes": ["La maison n'a plus besoin de garder le silence.", "Dehors, le jour se lève.", "Tu prends la photo. Noé t'attend près de la porte."]}
 }

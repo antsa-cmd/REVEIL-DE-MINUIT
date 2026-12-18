@@ -26,6 +26,17 @@ func _ready() -> void:
 	if not GameState.a_drapeau("vu_carte"):
 		GameState.poser_drapeau("vu_carte")
 		await Dialogue.jouer("titre_intro")
+	elif GameState.a_drapeau("minijeu_grenier_reussi") and not GameState.a_drapeau("fin_jeu"):
+		await _jouer_fin_sur_carte()
+
+
+func _jouer_fin_sur_carte() -> void:
+	GameState.poser_drapeau("fin_jeu")
+	_joueur.set_physics_process(false)
+	await Dialogue.jouer("fin_scene_arrivee")
+	await Dialogue.jouer("fin_scene_noe")
+	await Dialogue.jouer("fin_scene_mara")
+	_joueur.set_physics_process(true)
 
 
 func _creer_portails() -> void:

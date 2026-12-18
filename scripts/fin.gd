@@ -5,8 +5,9 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("172238"))
 	_creer_interface()
 	await get_tree().create_timer(0.5).timeout
-	await Dialogue.jouer("fin_message")
-	await Dialogue.jouer("fin_victoire")
+	await Dialogue.jouer("fin_scene_arrivee")
+	await Dialogue.jouer("fin_scene_noe")
+	await Dialogue.jouer("fin_scene_mara")
 	GameState.poser_drapeau("fin_jeu")
 
 
