@@ -25,19 +25,20 @@ func _ready() -> void:
 func _creer_audio() -> void:
 	var musique := AudioStreamPlayer.new()
 	musique.name = "MusiqueAmbiance"
-	var flux_musique := MUSIQUE_AMBIANCE.duplicate() as AudioStreamMP3
+	var flux_musique := MUSIQUE_AMBIANCE as AudioStreamMP3
 	flux_musique.loop = true
 	musique.stream = flux_musique
-	musique.volume_db = -20.0
+	musique.volume_db = -10.0
+	musique.autoplay = true
 	add_child(musique)
-	musique.play()
+	musique.call_deferred("play")
 
 	_lecteur_tic_tac = AudioStreamPlayer.new()
 	_lecteur_tic_tac.name = "TicTacHorloge"
-	var flux_tic_tac := TIC_TAC_HORLOGE.duplicate() as AudioStreamMP3
+	var flux_tic_tac := TIC_TAC_HORLOGE as AudioStreamMP3
 	flux_tic_tac.loop = true
 	_lecteur_tic_tac.stream = flux_tic_tac
-	_lecteur_tic_tac.volume_db = -14.0
+	_lecteur_tic_tac.volume_db = -10.0
 	add_child(_lecteur_tic_tac)
 
 
