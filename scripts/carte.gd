@@ -24,6 +24,7 @@ func _ready() -> void:
 	_creer_interface()
 	_creer_sablier()
 	_creer_barriere_hall()
+	_creer_musique_hall()
 	var scene_joueur := load("res://scenes/joueur.tscn") as PackedScene
 	_joueur = scene_joueur.instantiate() as CharacterBody2D
 	_joueur.position = Vector2(640, 585)
@@ -294,6 +295,16 @@ func _creer_barriere_hall() -> void:
 	forme.shape = rectangle
 	mur.add_child(forme)
 	add_child(mur)
+
+
+func _creer_musique_hall() -> void:
+	var piste := preload("res://music/son_arriere.mp3") as AudioStreamMP3
+	piste.loop = true
+	var lecteur := AudioStreamPlayer.new()
+	lecteur.stream = piste
+	lecteur.volume_db = -12.0
+	add_child(lecteur)
+	lecteur.play()
 
 
 func _unhandled_input(event: InputEvent) -> void:
