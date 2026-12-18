@@ -21,6 +21,7 @@ var _effets: Dictionary = {}
 var _panneau: PanelContainer
 var _label_nom: Label
 var _label_texte: Label
+var _portrait: TextureRect
 var _tween: Tween
 
 
@@ -52,6 +53,7 @@ func _jouer_donnees(nom: String, lignes: Array, effets: Dictionary) -> void:
 	_index = 0
 	_label_nom.text = nom
 	_label_nom.visible = nom != ""
+	_actualiser_portrait(nom)
 	_panneau.visible = true
 	_afficher_ligne()
 	await dialogue_fini
@@ -94,6 +96,23 @@ func _terminer() -> void:
 	dialogue_fini.emit()
 
 
+func _actualiser_portrait(nom: String) -> void:
+	var dossier := ""
+	if nom == "Mara":
+		dossier = "OldWoman"
+	elif nom == "Noé":
+		dossier = "kid"
+	elif nom == "Fille" or nom == "Enfant":
+		dossier = "Girl"
+	elif nom == "Narrateur":
+		_portrait.texture = load("res://images/personnages/player/hero1.png") as Texture2D
+		_portrait.visible = _portrait.texture != null
+		return
+	_portrait.visible = dossier != ""
+	if dossier != "":
+		_portrait.texture = load("res://images/personnages/npc/%s/1.png" % dossier) as Texture2D
+
+
 func _charger() -> void:
 	if not FileAccess.file_exists(FICHIER):
 		push_warning("Fichier de dialogues introuvable : " + FICHIER)
@@ -123,9 +142,19 @@ func _construire() -> void:
 	_panneau.offset_bottom = -30
 	_panneau.grow_vertical = Control.GROW_DIRECTION_BEGIN
 
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 18)
+	_panneau.add_child(rangee)
+	_portrait = TextureRect.new()
+	_portrait.custom_minimum_size = Vector2(112, 112)
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.visible = false
+	rangee.add_child(_portrait)
 	var boite := VBoxContainer.new()
+	boite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	boite.add_theme_constant_override("separation", 6)
-	_panneau.add_child(boite)
+	rangee.add_child(boite)
 
 	_label_nom = Label.new()
 	_label_nom.add_theme_font_size_override("font_size", 24)
@@ -136,7 +165,7 @@ func _construire() -> void:
 	_label_texte.add_theme_font_size_override("font_size", 26)
 	_label_texte.add_theme_color_override("font_color", Color.WHITE)
 	_label_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label_texte.custom_minimum_size = Vector2(1100, 70)
+	_label_texte.custom_minimum_size = Vector2(980, 70)
 	boite.add_child(_label_texte)
 
 	var aide := Label.new()
