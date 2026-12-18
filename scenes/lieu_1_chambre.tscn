@@ -1,0 +1,41 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/lieu_chambre.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/borne.tscn" id="5"]
+
+[node name="LieuChambre" type="Node2D"]
+script = ExtResource("1")
+nom_lieu = "chambre"
+titre = "La chambre"
+couleur_fond = Color(0.09, 0.133, 0.22, 1)
+dialogue_arrivee = "chambre_arrivee"
+minijeu_scene = "res://scenes/minijeux/minijeu_chambre.tscn"
+minijeu_nom = "chambre"
+
+[node name="Depart" type="Marker2D" parent="."]
+position = Vector2(640, 560)
+
+[node name="Retour" parent="." instance=ExtResource("3")]
+position = Vector2(640, 680)
+destination = "res://scenes/carte.tscn"
+point_arrivee = "DepuisChambre"
+libelle = "Retour à la carte"
+taille = Vector2(260, 70)
+
+[node name="Mara" parent="." instance=ExtResource("4")]
+position = Vector2(300, 310)
+nom_affiche = "Mara"
+dialogue_id = "chambre_mara"
+dialogue_apres = "chambre_apres"
+drapeau_apres = "minijeu_chambre_reussi"
+couleur = Color(0.91, 0.725, 0.42, 1)
+
+[node name="Borne" parent="." instance=ExtResource("5")]
+position = Vector2(870, 365)
+libelle = "Boîte à musique"
+
+[node name="Joueur" parent="." instance=ExtResource("2")]
+position = Vector2(640, 560)

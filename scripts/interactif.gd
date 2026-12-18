@@ -1,0 +1,57 @@
+class_name Interactif
+extends Area2D
+## Objet avec lequel le joueur interagit en appuyant sur E.
+## Le signal « active » permet de brancher n'importe quelle action
+## (la borne d'un minijeu, par exemple).
+
+signal active
+
+@export var libelle := "Borne"
+
+## Vrai quand le joueur est à portée (mis à jour par le joueur).
+var proche := false
+var _temps := 0.0
+
+
+func _process(delta: float) -> void:
+	_temps += delta
+	queue_redraw()
+
+
+func interagir() -> void:
+	active.emit()
+
+
+func set_proche(valeur: bool) -> void:
+	proche = valeur
+	queue_redraw()
+
+
+func _draw() -> void:
+	var pulsation := sin(_temps * 2.4) * 2.0
+	draw_circle(Vector2(0, 4), 36 + pulsation, Color(0.91, 0.73, 0.42, 0.10 if not proche else 0.22))
+	draw_circle(Vector2(0, 2), 27, Color("201914"))
+	draw_rect(Rect2(-21, -14, 42, 34), Color("725A45"))
+	draw_rect(Rect2(-21, -14, 42, 34), Color("E8B96B"), false, 2)
+	draw_rect(Rect2(-17, -10, 34, 26), Color("956943"))
+	draw_rect(Rect2(-21, -20, 42, 8), Color("A77B52"))
+	draw_circle(Vector2(0, -2 + pulsation * 0.3), 8, Color("E8B96B"))
+	draw_circle(Vector2(0, -2 + pulsation * 0.3), 4, Color("FFF0C2"))
+	for rayon in [29.0, 33.0]:
+		draw_arc(Vector2.ZERO, rayon + pulsation * 0.25, 0, TAU, 40,
+			Color(0.91, 0.73, 0.42, 0.58 if proche else 0.22), 1.5)
+	_dessiner_texte(libelle, Vector2(0, -37))
+	_dessiner_invite()
+
+
+func _dessiner_texte(texte: String, position_texte: Vector2) -> void:
+	draw_string(ThemeDB.fallback_font, position_texte - Vector2(60, 0), texte,
+			HORIZONTAL_ALIGNMENT_CENTER, 120, 18, Color("222E76"))
+
+
+func _dessiner_invite() -> void:
+	if proche:
+		draw_circle(Vector2(0, -65), 14, Color("172238"))
+		draw_arc(Vector2(0, -65), 14, 0, TAU, 32, Color("E8B96B"), 2)
+		draw_string(ThemeDB.fallback_font, Vector2(-14, -59), "E",
+				HORIZONTAL_ALIGNMENT_CENTER, 28, 18, Color("FFF0C2"))

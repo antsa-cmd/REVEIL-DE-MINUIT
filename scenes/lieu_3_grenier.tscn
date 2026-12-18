@@ -1,0 +1,49 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/lieu_grenier.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/borne.tscn" id="5"]
+
+[node name="LieuGrenier" type="Node2D"]
+script = ExtResource("1")
+nom_lieu = "grenier"
+titre = "Le grenier"
+couleur_fond = Color(0.447, 0.353, 0.271, 1)
+dialogue_arrivee = "grenier_arrivee"
+minijeu_scene = "res://scenes/minijeux/minijeu_grenier.tscn"
+minijeu_nom = "grenier"
+
+[node name="Depart" type="Marker2D" parent="."]
+position = Vector2(640, 560)
+
+[node name="Retour" parent="." instance=ExtResource("3")]
+position = Vector2(640, 680)
+destination = "res://scenes/carte.tscn"
+point_arrivee = "DepuisGrenier"
+libelle = "Retour à la carte"
+taille = Vector2(260, 70)
+
+[node name="Mara" parent="." instance=ExtResource("4")]
+position = Vector2(250, 300)
+nom_affiche = "Mara"
+dialogue_id = "grenier_mara"
+dialogue_apres = "grenier_mara_apres"
+drapeau_apres = "minijeu_grenier_reussi"
+couleur = Color(0.91, 0.725, 0.42, 1)
+
+[node name="Noe" parent="." instance=ExtResource("4")]
+position = Vector2(1020, 310)
+nom_affiche = "Noé"
+dialogue_id = "fin_noe"
+dialogue_apres = "grenier_noe_apres"
+drapeau_apres = "minijeu_grenier_reussi"
+couleur = Color(0.45, 0.35, 0.27, 1)
+
+[node name="Borne" parent="." instance=ExtResource("5")]
+position = Vector2(640, 480)
+libelle = "Coffre"
+
+[node name="Joueur" parent="." instance=ExtResource("2")]
+position = Vector2(640, 560)
