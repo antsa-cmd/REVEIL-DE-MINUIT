@@ -21,6 +21,8 @@ const COULEUR_BOUTON := Color(0.10, 0.15, 0.22, 0.72)
 const LONGUEURS_MANCHES := [3, 4, 6]
 
 var _manche := 0
+var _erreurs := 0
+const ERREURS_MAX := 3
 var _position_saisie := 0
 var _saisie_active := false
 var _boutons: Array[Button] = []
@@ -112,13 +114,16 @@ func _montrer_manche() -> void:
 			nouvel_index = _rng.randi_range(0, NOMS.size() - 1)
 		_sequence.append(nouvel_index)
 	_label_etat.text = "Manche %d / 3 : mémorise les %d photos." % [_manche + 1, longueur_sequence]
-	await get_tree().create_timer(0.6).timeout
+	if _manche == 0 and _sequence.size() == longueur_sequence:
+		await get_tree().create_timer(3.0).timeout
+	else:
+		await get_tree().create_timer(0.8).timeout
 	for i in range(longueur_sequence):
 		var index := _sequence[i]
 		_appliquer_style(_boutons[index], Color("FFD54F"), Color.WHITE)
-		await get_tree().create_timer(0.5).timeout
+		await get_tree().create_timer(0.75).timeout
 		_appliquer_style(_boutons[index], COULEUR_BOUTON, Color("D8C7A5"))
-		await get_tree().create_timer(0.15).timeout
+		await get_tree().create_timer(0.3).timeout
 	_label_etat.text = "À toi : clique les %d photos dans le même ordre." % longueur_sequence
 	_saisie_active = true
 
@@ -159,11 +164,17 @@ func _choisir(index: int) -> void:
 		return
 	_animer_bouton(_boutons[index])
 	if index != _sequence[_position_saisie]:
-		_saisie_active = false
-		_label_etat.text = "Mauvaise photo : défi raté !"
-		for bouton in _boutons:
-			bouton.disabled = true
-		terminer(false, _manche)
+		_erreurs += 1
+		if _erreurs >= ERREURS_MAX:
+			_saisie_active = false
+			_label_etat.text = "3 erreurs : défi raté !"
+			for bouton in _boutons:
+				bouton.disabled = true
+			terminer(false, _manche)
+			return
+		_label_etat.text = "Mauvaise photo (%d/%d erreurs). Observe à nouveau la séquence." % [_erreurs, ERREURS_MAX]
+		await get_tree().create_timer(0.8).timeout
+		await _montrer_manche()
 		return
 
 	_position_saisie += 1
