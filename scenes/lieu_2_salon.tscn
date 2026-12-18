@@ -20,7 +20,7 @@ minijeu_nom = "salon"
 position = Vector2(640, 560)
 
 [node name="Retour" parent="." instance=ExtResource("3")]
-position = Vector2(640, 680)
+position = Vector2(1000, 650)
 destination = "res://scenes/carte.tscn"
 point_arrivee = "DepuisSalon"
 libelle = "Retour à la carte"
