@@ -123,9 +123,9 @@ func _montrer_manche() -> void:
 	for i in range(longueur_sequence):
 		var index := _sequence[i]
 		_appliquer_style(_boutons[index], Color("FFD54F"), Color.WHITE)
-		await get_tree().create_timer(0.75).timeout
+		await get_tree().create_timer(0.5).timeout
 		_appliquer_style(_boutons[index], COULEUR_BOUTON, Color("D8C7A5"))
-		await get_tree().create_timer(0.3).timeout
+		await get_tree().create_timer(0.15).timeout
 	_label_etat.text = "À toi : clique les %d photos dans le même ordre." % longueur_sequence
 	_saisie_active = true
 
@@ -166,7 +166,7 @@ func _choisir(index: int) -> void:
 		return
 	_animer_bouton(_boutons[index])
 	if index != _sequence[_position_saisie]:
-<<<<<<< Updated upstream
+		_jouer_effet(SON_ECHEC)
 		_erreurs += 1
 		if _erreurs >= ERREURS_MAX:
 			_saisie_active = false
@@ -175,17 +175,10 @@ func _choisir(index: int) -> void:
 				bouton.disabled = true
 			terminer(false, _manche)
 			return
+		_saisie_active = false
 		_label_etat.text = "Mauvaise photo (%d/%d erreurs). Observe à nouveau la séquence." % [_erreurs, ERREURS_MAX]
 		await get_tree().create_timer(0.8).timeout
 		await _montrer_manche()
-=======
-		_jouer_effet(SON_ECHEC)
-		_saisie_active = false
-		_label_etat.text = "Mauvaise photo : défi raté !"
-		for bouton in _boutons:
-			bouton.disabled = true
-		terminer(false, _manche)
->>>>>>> Stashed changes
 		return
 
 	_jouer_effet(SON_BON_CHOIX)
