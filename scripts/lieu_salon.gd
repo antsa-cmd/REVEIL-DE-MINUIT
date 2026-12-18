@@ -5,11 +5,22 @@ const TAILLE_FOND := Vector2(736.0, 523.0)
 const ECHELLE_FOND := 1280.0 / TAILLE_FOND.x
 const DECALAGE_FOND_Y := (720.0 - TAILLE_FOND.y * ECHELLE_FOND) / 2.0
 
+var _lueur_ambiante: GradientTexture2D
+var _lueur_lunaire: GradientTexture2D
+var _ombre_meubles: GradientTexture2D
+var _temps_lumiere := 0.0
+
 
 func _ready() -> void:
 	couleur_fond = Color("46566B")
+	_creer_lueurs()
 	_creer_collisions_meubles()
 	super._ready()
+
+
+func _process(delta: float) -> void:
+	_temps_lumiere += delta
+	queue_redraw()
 
 
 func _draw() -> void:
@@ -18,6 +29,40 @@ func _draw() -> void:
 		Rect2(0, DECALAGE_FOND_Y, 1280, TAILLE_FOND.y * ECHELLE_FOND),
 		false
 	)
+	draw_texture_rect(_ombre_meubles, Rect2(355, 88, 510, 46), false)
+	draw_texture_rect(_ombre_meubles, Rect2(175, 280, 250, 48), false)
+	draw_texture_rect(_ombre_meubles, Rect2(790, 280, 260, 48), false)
+	draw_texture_rect(_ombre_meubles, Rect2(465, 307, 280, 42), false)
+	draw_texture_rect(_lueur_lunaire, Rect2(-100, 20, 500, 620), false)
+	draw_texture_rect(_lueur_lunaire, Rect2(880, 20, 500, 620), false)
+	var intensite := 0.94 + sin(_temps_lumiere * 2.3) * 0.03 + sin(_temps_lumiere * 4.9) * 0.015
+	draw_texture_rect(
+		_lueur_ambiante,
+		Rect2(335, 30, 540, 480),
+		false,
+		Color(1.0, 1.0, 1.0, intensite)
+	)
+
+
+func _creer_lueurs() -> void:
+	_lueur_ambiante = _creer_degrade_radial(Color(1.0, 0.76, 0.45, 0.14))
+	_lueur_lunaire = _creer_degrade_radial(Color(0.55, 0.73, 1.0, 0.08))
+	_ombre_meubles = _creer_degrade_radial(Color(0.04, 0.05, 0.07, 0.14))
+
+
+func _creer_degrade_radial(couleur_centre: Color) -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, couleur_centre)
+	gradient.set_color(1, Color(couleur_centre.r, couleur_centre.g, couleur_centre.b, 0.0))
+
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 512
+	texture.height = 512
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	return texture
 
 
 func _creer_collisions_meubles() -> void:
