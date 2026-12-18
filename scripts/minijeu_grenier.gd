@@ -194,6 +194,8 @@ func _valider() -> void:
 	await Dialogue.jouer("grenier_apres")
 	await Dialogue.jouer("fin_decouverte")
 	await Dialogue.jouer("fin_noe")
+	await Dialogue.jouer("fin_message")
+	GameState.enregistrer_minijeu("grenier", true, 1)
 	terminer(true, 1)
 
 

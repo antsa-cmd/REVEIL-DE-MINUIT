@@ -26,6 +26,62 @@ func _ready() -> void:
 	if not GameState.a_drapeau("vu_carte"):
 		GameState.poser_drapeau("vu_carte")
 		await Dialogue.jouer("titre_intro")
+	elif GameState.a_drapeau("minijeu_grenier_reussi") and not GameState.a_drapeau("fin_jeu"):
+		await _jouer_fin_sur_carte()
+
+
+func _jouer_fin_sur_carte() -> void:
+	GameState.poser_drapeau("fin_jeu")
+	_joueur.set_physics_process(false)
+	_afficher_fenetre_fin()
+
+
+func _afficher_fenetre_fin() -> void:
+	var couche := CanvasLayer.new()
+	couche.layer = 30
+	add_child(couche)
+	var voile := ColorRect.new()
+	voile.color = Color(0.02, 0.03, 0.07, 0.78)
+	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	couche.add_child(voile)
+	var fenetre := PanelContainer.new()
+	fenetre.position = Vector2(250, 175)
+	fenetre.size = Vector2(780, 370)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("172238")
+	style.border_color = COULEUR_OR
+	style.set_border_width_all(4)
+	style.set_corner_radius_all(18)
+	style.set_content_margin_all(28)
+	fenetre.add_theme_stylebox_override("panel", style)
+	couche.add_child(fenetre)
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 18)
+	fenetre.add_child(colonne)
+	var titre := Label.new()
+	titre.text = "LE DERNIER SOUVENIR"
+	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titre.add_theme_font_size_override("font_size", 32)
+	titre.add_theme_color_override("font_color", COULEUR_OR)
+	colonne.add_child(titre)
+	var histoire := Label.new()
+	histoire.text = "L'horloge se remet à battre. La lumière revient dans le hall. Noé te tend la photo retrouvée.\n\n« Maintenant, tu te souviens de moi », dit-il. Dehors, le jour se lève. Ensemble, vous franchissez la porte et laissez la maison derrière vous, enfin en paix."
+	histoire.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	histoire.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	histoire.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	histoire.custom_minimum_size = Vector2(700, 190)
+	histoire.add_theme_font_size_override("font_size", 22)
+	histoire.add_theme_color_override("font_color", COULEUR_BEIGE)
+	colonne.add_child(histoire)
+	var fermer := Button.new()
+	fermer.text = "CONTINUER"
+	fermer.custom_minimum_size = Vector2(220, 48)
+	fermer.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	fermer.pressed.connect(func():
+		couche.queue_free()
+		_joueur.set_physics_process(true)
+	)
+	colonne.add_child(fermer)
 
 
 func _creer_portails() -> void:
