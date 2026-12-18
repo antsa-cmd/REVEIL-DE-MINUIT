@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6j008sk6padm"
-path="res://.godot/imported/Blue Background with Gold Border.jpeg-3a2831167fb8cf513952036116234e70.ctex"
+uid="uid://qkpsb05egjni"
+path="res://.godot/imported/horloge_murale.png-ad03d1164df23cd4ae3a5ad1151fef5b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://images/le salon/Blue Background with Gold Border.jpeg"
-dest_files=["res://.godot/imported/Blue Background with Gold Border.jpeg-3a2831167fb8cf513952036116234e70.ctex"]
+source_file="res://images/le salon/horloge_murale.png"
+dest_files=["res://.godot/imported/horloge_murale.png-ad03d1164df23cd4ae3a5ad1151fef5b.ctex"]
 
 [params]
 

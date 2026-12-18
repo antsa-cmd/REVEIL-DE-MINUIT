@@ -1,9 +1,6 @@
 extends Lieu
 
-const FOND_SALON := preload("res://images/le salon/Descargar salón interior vista superior sofá, tv, sillones gratis(1).jpeg")
-const TAILLE_FOND := Vector2(736.0, 523.0)
-const ECHELLE_FOND := 1280.0 / TAILLE_FOND.x
-const DECALAGE_FOND_Y := (720.0 - TAILLE_FOND.y * ECHELLE_FOND) / 2.0
+const FOND_SALON := preload("res://images/le salon/Gemini_Generated_Image_8ced68f75c6130f5.jpeg")
 
 var _lueur_ambiante: GradientTexture2D
 var _lueur_lunaire: GradientTexture2D
@@ -26,19 +23,19 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	draw_texture_rect(
 		FOND_SALON,
-		Rect2(0, DECALAGE_FOND_Y, 1280, TAILLE_FOND.y * ECHELLE_FOND),
+		Rect2(0, 0, 1280, 720),
 		false
 	)
-	draw_texture_rect(_ombre_meubles, Rect2(355, 88, 510, 46), false)
-	draw_texture_rect(_ombre_meubles, Rect2(175, 280, 250, 48), false)
-	draw_texture_rect(_ombre_meubles, Rect2(790, 280, 260, 48), false)
-	draw_texture_rect(_ombre_meubles, Rect2(465, 307, 280, 42), false)
+	draw_texture_rect(_ombre_meubles, Rect2(350, 185, 550, 48), false)
+	draw_texture_rect(_ombre_meubles, Rect2(175, 370, 255, 40), false)
+	draw_texture_rect(_ombre_meubles, Rect2(790, 370, 260, 40), false)
+	draw_texture_rect(_ombre_meubles, Rect2(455, 398, 300, 42), false)
 	draw_texture_rect(_lueur_lunaire, Rect2(-100, 20, 500, 620), false)
 	draw_texture_rect(_lueur_lunaire, Rect2(880, 20, 500, 620), false)
 	var intensite := 0.94 + sin(_temps_lumiere * 2.3) * 0.03 + sin(_temps_lumiere * 4.9) * 0.015
 	draw_texture_rect(
 		_lueur_ambiante,
-		Rect2(335, 30, 540, 480),
+		Rect2(335, 110, 540, 480),
 		false,
 		Color(1.0, 1.0, 1.0, intensite)
 	)
@@ -66,30 +63,29 @@ func _creer_degrade_radial(couleur_centre: Color) -> GradientTexture2D:
 
 
 func _creer_collisions_meubles() -> void:
-	_ajouter_obstacle_rect("DecorationHautGauche", Rect2(12, 38, 91, 52))
-	_ajouter_obstacle_rect("EtagereGauche", Rect2(12, 112, 99, 245))
-	_ajouter_obstacle_rect("DecorationBasGauche", Rect2(8, 365, 94, 74))
-	_ajouter_obstacle_rect("CanapeGauche", Rect2(124, 98, 124, 309))
-	_ajouter_obstacle_rect("BureauEtChaise", Rect2(292, 27, 178, 98))
-	_ajouter_obstacle_rect("PlanteHaut", Rect2(469, 8, 82, 105))
-	_ajouter_obstacle_rect("PlanteHautDroite", Rect2(666, 38, 65, 40))
-	_ajouter_obstacle_rect("CanapeHautDroite", Rect2(511, 31, 169, 181))
-	_ajouter_obstacle_rect("TableDroite", Rect2(652, 155, 73, 78))
-	_ajouter_obstacle_rect("PlanteDroite", Rect2(674, 211, 57, 72))
-	_ajouter_obstacle_cercle("TableBasse", Vector2(405, 272), 76.0)
-	_ajouter_obstacle_rect("CanapeBasDroite", Rect2(516, 281, 164, 159))
-	_ajouter_obstacle_rect("PlanteBasDroite", Rect2(641, 401, 69, 74))
+	_ajouter_obstacle_rect("CanapeHaut", Rect2(376, 38, 444, 164))
+	_ajouter_obstacle_rect("FauteuilGauche", Rect2(200, 190, 207, 200))
+	_ajouter_obstacle_rect("FauteuilDroit", Rect2(830, 195, 205, 198))
+	_ajouter_obstacle_rect("TableBasse", Rect2(470, 284, 310, 152))
+	_ajouter_obstacle_rect("PlanteHautGauche", Rect2(123, 48, 145, 120))
+	_ajouter_obstacle_rect("PlanteHautDroite", Rect2(1074, 48, 150, 124))
+	_ajouter_obstacle_rect("EtagereGauche", Rect2(40, 493, 130, 205))
+	_ajouter_obstacle_rect("PlanteBasGauche", Rect2(260, 590, 95, 93))
+	_ajouter_obstacle_rect("MeubleTelevision", Rect2(430, 642, 430, 78))
+	_ajouter_obstacle_rect("RideauGauche", Rect2(28, 48, 36, 420))
+	_ajouter_obstacle_rect("RideauDroit", Rect2(1216, 52, 36, 520))
+	_ajouter_obstacle_cercle("HorlogeMurale", Vector2(950, 45), 31.0)
 
 
 func _ajouter_obstacle_rect(nom: String, zone_image: Rect2) -> void:
 	var corps := StaticBody2D.new()
 	corps.name = "Obstacle" + nom
-	corps.position = _position_image_vers_scene(zone_image.get_center())
+	corps.position = zone_image.get_center()
 	add_child(corps)
 
 	var collision := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
-	rectangle.size = zone_image.size * ECHELLE_FOND
+	rectangle.size = zone_image.size
 	collision.shape = rectangle
 	corps.add_child(collision)
 
@@ -97,15 +93,11 @@ func _ajouter_obstacle_rect(nom: String, zone_image: Rect2) -> void:
 func _ajouter_obstacle_cercle(nom: String, centre_image: Vector2, rayon_image: float) -> void:
 	var corps := StaticBody2D.new()
 	corps.name = "Obstacle" + nom
-	corps.position = _position_image_vers_scene(centre_image)
+	corps.position = centre_image
 	add_child(corps)
 
 	var collision := CollisionShape2D.new()
 	var cercle := CircleShape2D.new()
-	cercle.radius = rayon_image * ECHELLE_FOND
+	cercle.radius = rayon_image
 	collision.shape = cercle
 	corps.add_child(collision)
-
-
-func _position_image_vers_scene(position_image: Vector2) -> Vector2:
-	return Vector2(position_image.x * ECHELLE_FOND, position_image.y * ECHELLE_FOND + DECALAGE_FOND_Y)
