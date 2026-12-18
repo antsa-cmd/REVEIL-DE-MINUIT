@@ -18,6 +18,7 @@ const IMAGES: Array[Texture2D] = [
 ]
 const COULEUR_OR := Color("E8B96B")
 const COULEUR_BOUTON := Color(0.10, 0.15, 0.22, 0.72)
+const LONGUEURS_MANCHES := [3, 4, 6]
 
 var _manche := 0
 var _position_saisie := 0
@@ -104,7 +105,7 @@ func _creer_interface() -> void:
 func _montrer_manche() -> void:
 	_saisie_active = false
 	_position_saisie = 0
-	var longueur_sequence := 3 + _manche * 2
+	var longueur_sequence: int = LONGUEURS_MANCHES[_manche]
 	while _sequence.size() < longueur_sequence:
 		var nouvel_index := _rng.randi_range(0, NOMS.size() - 1)
 		while not _sequence.is_empty() and nouvel_index == _sequence.back():
@@ -166,7 +167,7 @@ func _choisir(index: int) -> void:
 		return
 
 	_position_saisie += 1
-	var longueur_sequence := 3 + _manche * 2
+	var longueur_sequence: int = LONGUEURS_MANCHES[_manche]
 	if _position_saisie < longueur_sequence:
 		_label_etat.text = "Correct : %d / %d. Continue." % [_position_saisie, longueur_sequence]
 		return

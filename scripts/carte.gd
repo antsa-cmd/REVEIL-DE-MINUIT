@@ -5,6 +5,7 @@ const COULEUR_BOIS := Color("725A45")
 const COULEUR_BOIS_CLAIR := Color("A77B52")
 const COULEUR_OR := Color("E8B96B")
 const COULEUR_BEIGE := Color("D8C7A5")
+const FOND_HALL := preload("res://images/arriere/arriere.jpeg")
 
 var _joueur: CharacterBody2D
 var _portails: Array[Dictionary] = []
@@ -22,6 +23,7 @@ func _ready() -> void:
 	_creer_portails()
 	_creer_interface()
 	_creer_sablier()
+	_creer_barriere_hall()
 	var scene_joueur := load("res://scenes/joueur.tscn") as PackedScene
 	_joueur = scene_joueur.instantiate() as CharacterBody2D
 	_joueur.position = Vector2(640, 585)
@@ -94,6 +96,7 @@ func _creer_portails() -> void:
 			"nom": "CHAMBRE",
 			"sous_titre": "L'aiguille disparue",
 			"position": Vector2(255, 265),
+			"position_interaction": Vector2(255, 510),
 			"destination": "res://scenes/lieu_1_chambre.tscn",
 			"objet_requis": "",
 			"message": "",
@@ -103,6 +106,7 @@ func _creer_portails() -> void:
 			"nom": "SALON",
 			"sous_titre": "L'heure arrêtée",
 			"position": Vector2(640, 265),
+			"position_interaction": Vector2(640, 510),
 			"destination": "res://scenes/lieu_2_salon.tscn",
 			"objet_requis": "Aiguille d'horloge",
 			"message": "Il manque l'aiguille trouvée dans la chambre.",
@@ -112,6 +116,7 @@ func _creer_portails() -> void:
 			"nom": "GRENIER" if not photo_trouvee else "SOUVENIR FINAL",
 			"sous_titre": "Le dernier souvenir",
 			"position": Vector2(1025, 265),
+			"position_interaction": Vector2(1025, 510),
 			"destination": "res://scenes/fin.tscn" if photo_trouvee else "res://scenes/lieu_3_grenier.tscn",
 			"objet_requis": "Petite clé ancienne",
 			"message": "Le coffre du grenier est fermé. Trouve d'abord la petite clé dans le salon.",
@@ -279,6 +284,18 @@ func _physics_process(_delta: float) -> void:
 		_joueur.position.y = clampf(_joueur.position.y, 122.0, 620.0)
 
 
+func _creer_barriere_hall() -> void:
+	var mur := StaticBody2D.new()
+	mur.name = "MurEtPortes"
+	mur.position = Vector2(640, 528)
+	var forme := CollisionShape2D.new()
+	var rectangle := RectangleShape2D.new()
+	rectangle.size = Vector2(1280, 32)
+	forme.shape = rectangle
+	mur.add_child(forme)
+	add_child(mur)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("interagir") or Dialogue.actif or Transition.occupe or _popup_relique.visible:
 		return
@@ -303,7 +320,8 @@ func _portail_proche() -> int:
 	var meilleur_index := -1
 	var meilleure_distance := 92.0
 	for i in range(_portails.size()):
-		var distance: float = _joueur.position.distance_to(_portails[i]["position"])
+		var position_interaction: Vector2 = _portails[i]["position_interaction"]
+		var distance: float = _joueur.position.distance_to(position_interaction)
 		if distance < meilleure_distance:
 			meilleure_distance = distance
 			meilleur_index = i
@@ -361,82 +379,36 @@ func _recommencer() -> void:
 func _draw() -> void:
 	_dessiner_salle()
 	for portail in _portails:
-		_dessiner_porte(portail)
+		_dessiner_etiquette_porte(portail)
 	var index_proche := _portail_proche()
 	if index_proche != -1:
-		_dessiner_invite(_portails[index_proche]["position"])
+		_dessiner_invite(_portails[index_proche]["position_interaction"] + Vector2(0, -28))
 	elif _relique_proche():
-		_dessiner_invite(_position_relique + Vector2(0, -42))
+		_dessiner_invite(_position_relique + Vector2(0, -70))
 	if not GameState.sablier_recupere:
 		_dessiner_sablier(_position_relique)
 
 
 func _dessiner_salle() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Color("101827"))
-	draw_rect(Rect2(28, 22, 1224, 626), COULEUR_BOIS)
-	draw_rect(Rect2(40, 100, 1200, 544), Color("8C684A"))
-	draw_rect(Rect2(40, 100, 1200, 34), Color("3D3028"))
-	draw_rect(Rect2(40, 128, 1200, 10), Color("C29A6A"))
-	# Lambris et panneaux muraux pour donner une vraie profondeur au vestibule.
-	for x in range(58, 1240, 118):
-		draw_rect(Rect2(x, 104, 106, 26), Color(0.18, 0.13, 0.11, 0.16), false, 2)
-	draw_rect(Rect2(40, 612, 1200, 22), Color("3D3028"))
-	draw_rect(Rect2(40, 634, 1200, 10), Color("C29A6A"))
-
-	for y in range(148, 644, 48):
-		draw_line(Vector2(40, y), Vector2(1240, y), Color(0.18, 0.12, 0.08, 0.22), 2)
-		var decalage := 80 if int(y / 48) % 2 == 0 else 0
-		for x in range(40 + decalage, 1240, 160):
-			draw_line(Vector2(x, y), Vector2(x, y + 48), Color(0.18, 0.12, 0.08, 0.18), 1)
-
-	_dessiner_tapis()
-
-	_dessiner_applique(Vector2(112, 82))
-	_dessiner_applique(Vector2(1168, 82))
-	_dessiner_cadre(Vector2(440, 76))
-	_dessiner_horloge_murale(Vector2(640, 75))
-	_dessiner_cadre(Vector2(840, 76))
-	_dessiner_plante(Vector2(92, 520))
-	_dessiner_plante(Vector2(1188, 520))
-	_dessiner_console(Vector2(155, 325))
-	_dessiner_console(Vector2(1125, 325))
+	draw_texture_rect(FOND_HALL, Rect2(0, 0, 1280, 720), false)
 
 
-func _dessiner_porte(portail: Dictionary) -> void:
+func _dessiner_etiquette_porte(portail: Dictionary) -> void:
 	var position: Vector2 = portail["position"]
 	var ouverte := _porte_est_ouverte(portail)
 	var termine: bool = portail["termine"]
-	if ouverte:
-		for halo in range(4):
-			var rayon := 62.0 + float(halo) * 15.0
-			draw_circle(position + Vector2(0, -22), rayon,
-				Color(0.91, 0.73, 0.42, 0.025 - float(halo) * 0.004))
-	var cadre := Rect2(position + Vector2(-72, -112), Vector2(144, 192))
-	draw_rect(cadre.grow(7), Color("201914"))
-	draw_rect(cadre, COULEUR_BOIS_CLAIR)
-	draw_rect(cadre.grow(-8), Color("493526"))
-	var porte := cadre.grow(-15)
-	draw_rect(porte, Color("80583C") if ouverte else Color("4B3A32"))
-	draw_rect(porte.grow(-8), Color("956943") if ouverte else Color("59463A"), false, 3)
-	draw_rect(Rect2(porte.position + Vector2(16, 16), Vector2(porte.size.x - 32, 62)), Color(0.13, 0.09, 0.07, 0.18), false, 3)
-	draw_rect(Rect2(porte.position + Vector2(16, 90), Vector2(porte.size.x - 32, 56)), Color(0.13, 0.09, 0.07, 0.18), false, 3)
-	draw_line(porte.position + Vector2(24, 20), porte.position + Vector2(24, porte.size.y - 20), Color(0.9, 0.72, 0.48, 0.24), 2)
-	draw_circle(position + Vector2(48, 4), 7, COULEUR_OR if ouverte else Color("6B6256"))
-	draw_circle(position + Vector2(48, 4), 3, Color("F5D99D"))
-
-	var plaque := Rect2(position + Vector2(-64, 87), Vector2(128, 36))
-	draw_rect(plaque, Color("30261F"))
-	draw_rect(plaque, COULEUR_OR if ouverte else Color("6B6256"), false, 2)
-	draw_string(ThemeDB.fallback_font, position + Vector2(-58, 111), str(portail["nom"]),
-			HORIZONTAL_ALIGNMENT_CENTER, 116, 17, COULEUR_BEIGE)
 	var etat := "RÉUSSI" if termine else ("DISPONIBLE" if ouverte else "VERROUILLÉ")
-	var couleur_etat := COULEUR_OR if ouverte else Color("AAA09A")
-	draw_string(ThemeDB.fallback_font, position + Vector2(-68, 138), etat,
-			HORIZONTAL_ALIGNMENT_CENTER, 136, 14, couleur_etat)
+	var couleur_etat := Color("9BD18B") if termine else (COULEUR_OR if ouverte else Color("C7BFB5"))
+	var plaque := Rect2(position + Vector2(-82, -108), Vector2(164, 46))
+	draw_rect(plaque, Color(0.04, 0.035, 0.03, 0.82))
+	draw_rect(plaque, couleur_etat, false, 2)
+	draw_string(ThemeDB.fallback_font, position + Vector2(-78, -88), str(portail["nom"]),
+			HORIZONTAL_ALIGNMENT_CENTER, 156, 18, COULEUR_BEIGE)
+	draw_string(ThemeDB.fallback_font, position + Vector2(-78, -68), etat,
+			HORIZONTAL_ALIGNMENT_CENTER, 156, 13, couleur_etat)
 
 
-func _dessiner_invite(position: Vector2) -> void:
-	var centre := position + Vector2(0, 112)
+func _dessiner_invite(centre: Vector2) -> void:
 	draw_circle(centre, 19, Color("172238"))
 	draw_circle(centre, 19, COULEUR_OR, false, 2)
 	draw_string(ThemeDB.fallback_font, centre + Vector2(-8, 7), "E",
