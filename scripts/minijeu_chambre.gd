@@ -19,6 +19,8 @@ const IMAGES: Array[Texture2D] = [
 const COULEUR_OR := Color("E8B96B")
 const COULEUR_BOUTON := Color(0.10, 0.15, 0.22, 0.72)
 const LONGUEURS_MANCHES := [3, 4, 6]
+const SON_BON_CHOIX: AudioStreamMP3 = preload("res://son/pris.mp3")
+const SON_ECHEC: AudioStreamMP3 = preload("res://son/echec.mp3")
 
 var _manche := 0
 var _erreurs := 0
@@ -164,6 +166,7 @@ func _choisir(index: int) -> void:
 		return
 	_animer_bouton(_boutons[index])
 	if index != _sequence[_position_saisie]:
+<<<<<<< Updated upstream
 		_erreurs += 1
 		if _erreurs >= ERREURS_MAX:
 			_saisie_active = false
@@ -175,8 +178,17 @@ func _choisir(index: int) -> void:
 		_label_etat.text = "Mauvaise photo (%d/%d erreurs). Observe à nouveau la séquence." % [_erreurs, ERREURS_MAX]
 		await get_tree().create_timer(0.8).timeout
 		await _montrer_manche()
+=======
+		_jouer_effet(SON_ECHEC)
+		_saisie_active = false
+		_label_etat.text = "Mauvaise photo : défi raté !"
+		for bouton in _boutons:
+			bouton.disabled = true
+		terminer(false, _manche)
+>>>>>>> Stashed changes
 		return
 
+	_jouer_effet(SON_BON_CHOIX)
 	_position_saisie += 1
 	var longueur_sequence: int = LONGUEURS_MANCHES[_manche]
 	if _position_saisie < longueur_sequence:
@@ -204,3 +216,12 @@ func _animer_bouton(bouton: Button) -> void:
 	var tween := create_tween()
 	tween.tween_property(bouton, "scale", Vector2(1.04, 1.04), 0.08)
 	tween.tween_property(bouton, "scale", Vector2.ONE, 0.16)
+
+
+func _jouer_effet(son: AudioStreamMP3) -> void:
+	var lecteur := AudioStreamPlayer.new()
+	lecteur.stream = son
+	lecteur.volume_db = -4.0
+	add_child(lecteur)
+	lecteur.finished.connect(lecteur.queue_free)
+	lecteur.play()
