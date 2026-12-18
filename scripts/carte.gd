@@ -12,8 +12,9 @@ var _label_inventaire: Label
 var _label_invite: Label
 var _label_relique: Label
 var _popup_relique: PanelContainer
-var _position_relique := Vector2(640, 465)
+var _position_relique := Vector2(1100, 520)
 var _sprite_sablier: Sprite2D
+var _temps_sablier := 0.0
 
 
 func _ready() -> void:
@@ -124,7 +125,7 @@ func _creer_sablier() -> void:
 	_sprite_sablier = Sprite2D.new()
 	_sprite_sablier.texture = preload("res://images/le salon/Shakespeare Day.png")
 	_sprite_sablier.position = _position_relique
-	_sprite_sablier.scale = Vector2(0.2, 0.2)
+	_sprite_sablier.scale = Vector2(0.15, 0.15)
 	_sprite_sablier.visible = not GameState.sablier_recupere
 	var materiau := ShaderMaterial.new()
 	materiau.shader = preload("res://shaders/fond_blanc_transparent.gdshader")
@@ -250,13 +251,19 @@ func _creer_popup_relique(couche: CanvasLayer) -> void:
 
 
 func _process(_delta: float) -> void:
+	_temps_sablier += _delta
+	if is_instance_valid(_sprite_sablier) and _sprite_sablier.visible:
+		_sprite_sablier.position = _position_relique + Vector2(0, sin(_temps_sablier * 2.4) * 7.0)
+		_sprite_sablier.scale = Vector2.ONE * (0.15 + sin(_temps_sablier * 2.4) * 0.008)
+		_sprite_sablier.modulate = Color(1.0, 0.91 + (sin(_temps_sablier * 3.0) + 1.0) * 0.035, 0.72, 1.0)
+		queue_redraw()
 	if not is_instance_valid(_joueur):
 		return
 	var index := _portail_proche()
 	if _popup_relique.visible:
 		_label_invite.text = "Choisis si tu veux emporter le sablier."
 	elif _relique_proche():
-		_label_invite.text = "E — Examiner le sablier de Mara"
+		_label_invite.text = "E / Espace — Récupérer le sablier de Mara"
 	elif index == -1:
 		_label_invite.text = "Flèches / ZQSD : se déplacer"
 	elif _porte_est_ouverte(_portails[index]):
@@ -358,6 +365,8 @@ func _draw() -> void:
 	var index_proche := _portail_proche()
 	if index_proche != -1:
 		_dessiner_invite(_portails[index_proche]["position"])
+	elif _relique_proche():
+		_dessiner_invite(_position_relique + Vector2(0, -42))
 	if not GameState.sablier_recupere:
 		_dessiner_sablier(_position_relique)
 
@@ -502,8 +511,9 @@ func _dessiner_console(centre: Vector2) -> void:
 
 
 func _dessiner_sablier(centre: Vector2) -> void:
-	var lueur := 0.12 + (sin(float(Time.get_ticks_msec()) / 450.0) + 1.0) * 0.05
-	draw_circle(centre + Vector2(0, 28), 58, Color(0.91, 0.73, 0.42, lueur))
+	var pulse := (sin(_temps_sablier * 3.0) + 1.0) * 0.5
+	draw_circle(centre + Vector2(0, 28), 52 + pulse * 10.0, Color(0.98, 0.72, 0.25, 0.07 + pulse * 0.06))
+	draw_arc(centre + Vector2(0, 28), 34 + pulse * 4.0, 0, TAU, 48, Color(1.0, 0.83, 0.38, 0.42 + pulse * 0.35), 2.0)
 
 
 func draw_diamond(centre: Vector2, rayon: float, couleur: Color) -> void:
