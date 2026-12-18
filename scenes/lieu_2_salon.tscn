@@ -41,7 +41,7 @@ dialogue_id = "salon_noe"
 couleur = Color(0.45, 0.35, 0.27, 1)
 
 [node name="Borne" parent="." instance=ExtResource("5")]
-position = Vector2(950, 95)
+position = Vector2(950, 45)
 libelle = "Horloge"
 image_objet = ExtResource("6")
 detourer_fond_blanc = true

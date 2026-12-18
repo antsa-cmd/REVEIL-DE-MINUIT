@@ -74,7 +74,7 @@ func _creer_collisions_meubles() -> void:
 	_ajouter_obstacle_rect("MeubleTelevision", Rect2(430, 642, 430, 78))
 	_ajouter_obstacle_rect("RideauGauche", Rect2(28, 48, 36, 420))
 	_ajouter_obstacle_rect("RideauDroit", Rect2(1216, 52, 36, 520))
-	_ajouter_obstacle_cercle("HorlogeMurale", Vector2(950, 95), 31.0)
+	_ajouter_obstacle_cercle("HorlogeMurale", Vector2(950, 45), 31.0)
 
 
 func _ajouter_obstacle_rect(nom: String, zone_image: Rect2) -> void:
