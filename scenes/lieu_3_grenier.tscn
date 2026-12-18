@@ -1,10 +1,14 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/lieu_grenier.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/borne.tscn" id="5"]
+[ext_resource type="Texture2D" path="res://images/le salon/coffre_final.png" id="6"]
+
+[sub_resource type="RectangleShape2D" id="CoffreCollision"]
+size = Vector2(150, 110)
 
 [node name="LieuGrenier" type="Node2D"]
 script = ExtResource("1")
@@ -44,6 +48,15 @@ couleur = Color(0.45, 0.35, 0.27, 1)
 [node name="Borne" parent="." instance=ExtResource("5")]
 position = Vector2(640, 480)
 libelle = "Coffre"
+image_objet = ExtResource("6")
+detourer_fond_blanc = true
+taille_image = 160.0
+
+[node name="ObstacleCoffre" type="StaticBody2D" parent="."]
+position = Vector2(640, 480)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ObstacleCoffre"]
+shape = SubResource("CoffreCollision")
 
 [node name="Joueur" parent="." instance=ExtResource("2")]
 position = Vector2(640, 560)

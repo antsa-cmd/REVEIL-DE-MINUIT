@@ -51,20 +51,28 @@ func _draw() -> void:
 	var pulsation := sin(_temps * 2.4) * 2.0
 	draw_circle(Vector2(0, 4), 36 + pulsation, Color(0.91, 0.73, 0.42, 0.10 if not proche else 0.22))
 	if image_objet:
+		var taille_originale := Vector2(image_objet.get_width(), image_objet.get_height())
+		var taille_max := maxi(image_objet.get_width(), image_objet.get_height())
+		var taille_affichee := taille_originale * (taille_image / float(taille_max))
 		if not detourer_fond_blanc:
 			draw_set_transform(Vector2.ZERO, PI / 2.0, Vector2(0.72, 0.72))
 			draw_texture_rect(image_objet, Rect2(-48, -48, 96, 96), false)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if proche and detourer_fond_blanc:
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.6, 0.75))
+			var rayon_halo := (taille_affichee + Vector2(16, 16)) / 2.0
+			draw_set_transform(
+				Vector2.ZERO, 0.0, Vector2(rayon_halo.x / 40.0, rayon_halo.y / 40.0)
+			)
 			draw_arc(
 				Vector2.ZERO, 40.0 + pulsation, 0.0, TAU, 48,
 				Color(0.91, 0.73, 0.42, 0.68), 2.0
 			)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if detourer_fond_blanc:
-			_dessiner_texte(libelle, Vector2(0, 86))
-			_dessiner_invite(Vector2(72, 0))
+			var ratio_image := taille_originale.x / taille_originale.y
+			var position_texte := Vector2(0, 86) if ratio_image > 1.6 else Vector2(0, -taille_affichee.y / 2.0 - 18.0)
+			_dessiner_texte(libelle, position_texte)
+			_dessiner_invite(Vector2(taille_affichee.x / 2.0 + 16.0, 0))
 		else:
 			_dessiner_texte(libelle, Vector2(0, -55))
 			_dessiner_invite()
