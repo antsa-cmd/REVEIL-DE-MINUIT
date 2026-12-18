@@ -13,12 +13,14 @@ var _label_invite: Label
 var _label_relique: Label
 var _popup_relique: PanelContainer
 var _position_relique := Vector2(640, 465)
+var _sprite_sablier: Sprite2D
 
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COULEUR_NUIT)
 	_creer_portails()
 	_creer_interface()
+	_creer_sablier()
 	var scene_joueur := load("res://scenes/joueur.tscn") as PackedScene
 	_joueur = scene_joueur.instantiate() as CharacterBody2D
 	_joueur.position = Vector2(640, 585)
@@ -60,6 +62,18 @@ func _creer_portails() -> void:
 		},
 	]
 	queue_redraw()
+
+
+func _creer_sablier() -> void:
+	_sprite_sablier = Sprite2D.new()
+	_sprite_sablier.texture = preload("res://images/le salon/7b1OerpK.jpeg")
+	_sprite_sablier.position = _position_relique
+	_sprite_sablier.scale = Vector2(0.2, 0.2)
+	_sprite_sablier.visible = not GameState.sablier_recupere
+	var materiau := ShaderMaterial.new()
+	materiau.shader = preload("res://shaders/fond_blanc_transparent.gdshader")
+	_sprite_sablier.material = materiau
+	add_child(_sprite_sablier)
 
 
 func _creer_interface() -> void:
@@ -261,6 +275,7 @@ func _ouvrir_choix_relique() -> void:
 
 func _prendre_sablier() -> void:
 	GameState.choisir_relique("Sablier de Mara")
+	_sprite_sablier.visible = false
 	_fermer_choix_relique()
 	_maj_etat_relique()
 
@@ -433,38 +448,6 @@ func _dessiner_console(centre: Vector2) -> void:
 func _dessiner_sablier(centre: Vector2) -> void:
 	var lueur := 0.12 + (sin(float(Time.get_ticks_msec()) / 450.0) + 1.0) * 0.05
 	draw_circle(centre + Vector2(0, 28), 58, Color(0.91, 0.73, 0.42, lueur))
-	# Petit présentoir en bois : le joueur voit bien qu'il s'agit d'un objet à ramasser.
-	draw_rect(Rect2(centre + Vector2(-45, 42), Vector2(90, 12)), Color("30261F"))
-	draw_rect(Rect2(centre + Vector2(-39, 33), Vector2(78, 9)), COULEUR_BOIS_CLAIR)
-	draw_rect(Rect2(centre + Vector2(-30, 45), Vector2(60, 18)), Color("725A45"))
-	draw_rect(Rect2(centre + Vector2(-38, 61), Vector2(76, 8)), Color("493526"))
-	draw_rect(Rect2(centre + Vector2(-32, 63), Vector2(64, 3)), COULEUR_OR)
-	# Verre et armature du sablier.
-	draw_rect(Rect2(centre + Vector2(-31, -34), Vector2(62, 8)), COULEUR_BOIS_CLAIR)
-	draw_rect(Rect2(centre + Vector2(-31, 20), Vector2(62, 8)), COULEUR_BOIS_CLAIR)
-	draw_line(centre + Vector2(-22, -28), centre + Vector2(-10, 21), COULEUR_OR, 4)
-	draw_line(centre + Vector2(22, -28), centre + Vector2(10, 21), COULEUR_OR, 4)
-	draw_line(centre + Vector2(-22, 24), centre + Vector2(-10, -25), COULEUR_OR, 4)
-	draw_line(centre + Vector2(22, 24), centre + Vector2(10, -25), COULEUR_OR, 4)
-	draw_colored_polygon(PackedVector2Array([
-		centre + Vector2(-12, -24), centre + Vector2(12, -24),
-		centre + Vector2(5, -3), centre + Vector2(-5, -3),
-	]), Color(0.82, 0.77, 0.66, 0.70))
-	draw_colored_polygon(PackedVector2Array([
-		centre + Vector2(-5, 2), centre + Vector2(5, 2),
-		centre + Vector2(12, 23), centre + Vector2(-12, 23),
-	]), Color(0.82, 0.77, 0.66, 0.70))
-	draw_colored_polygon(PackedVector2Array([
-		centre + Vector2(-5, 2), centre + Vector2(5, 2),
-		centre + Vector2(0, 17),
-	]), Color("E8B96B"))
-	draw_colored_polygon(PackedVector2Array([
-		centre + Vector2(-4, -4), centre + Vector2(4, -4),
-		centre + Vector2(0, 2),
-	]), Color("E8B96B"))
-	draw_circle(centre + Vector2(0, -41), 3, Color("FFF0C2"))
-	draw_string(ThemeDB.fallback_font, centre + Vector2(-55, -54), "SABLIER",
-		HORIZONTAL_ALIGNMENT_CENTER, 110, 15, Color("FFF0C2"))
 
 
 func draw_diamond(centre: Vector2, rayon: float, couleur: Color) -> void:
